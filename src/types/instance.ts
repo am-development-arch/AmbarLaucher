@@ -1,0 +1,43 @@
+export interface Resolution {
+  width: number;
+  height: number;
+}
+
+export interface JavaArgs {
+  min_memory_mb: number;
+  max_memory_mb: number;
+  resolution: Resolution;
+  extra_jvm_args: string;
+}
+
+export interface GameArgs {
+  server: string | null;
+}
+
+export interface Instance {
+  name: string;
+  version: string;
+  created_at: string;
+  last_played: string | null;
+  total_time_played_seconds: number;
+  java_args: JavaArgs;
+  game_args: GameArgs;
+  icon?: string;
+}
+
+export interface InstanceSummary {
+  name: string;
+  version: string;
+  last_played: string | null;
+  total_time_played_seconds: number;
+  is_running?: boolean;
+}
+
+export interface CreateInstanceRequest {
+  name: string;
+  version: string;
+  max_memory_mb: number;
+  width: number;
+  height: number;
+  extra_jvm_args?: string;
+}

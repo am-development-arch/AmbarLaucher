@@ -1,0 +1,20 @@
+# Dependencies & Build Outputs
+node_modules
+dist
+dist-ssr
+*.local
+
+# Rust & Tauri Targets
+src-tauri/target
+target
+*.rs.bk
+
+# Environment & Credentials
+.env
+.env.local
+
+# System & IDE
+.DS_Store
+.vscode
+.idea
+*.log
