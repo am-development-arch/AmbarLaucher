@@ -4,6 +4,7 @@ import { Power, Layers, Folder, UserCheck, Trash2, Check, Shield, Bell, HelpCirc
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { DeviceCodeModal } from '../auth/DeviceCodeModal';
+import logoImg from '../../assets/logo.png';
 import { iconProps, iconClass } from '../../lib/icons';
 import { fadeIn, staggerContainer, staggerItem } from '../../lib/motion';
 
@@ -75,7 +76,7 @@ export const SettingsPanel: React.FC = () => {
         ))}
       </div>
 
-      {/* Tab Contents */}
+      {/* Settings Tab Content Panes */}
       <motion.div
         key={activeTab}
         variants={staggerContainer}
@@ -84,6 +85,28 @@ export const SettingsPanel: React.FC = () => {
       >
         {activeTab === 'general' && (
           <div className="space-y-6">
+            {/* Version Info Banner Card */}
+            <motion.div variants={staggerItem} className="card p-5 flex items-center justify-between bg-surface border border-border-subtle shadow-card">
+              <div className="flex items-center gap-4">
+                <img src={logoImg} alt="Logo" className="w-12 h-12 rounded-2xl bg-surface-elevated p-1.5 border border-border-subtle shadow-glow shrink-0 object-contain" />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-extrabold text-sm text-content-primary">Ámbar Launcher</h3>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-primary-subtle text-primary border border-primary-muted uppercase tracking-wider">
+                      v2.0
+                    </span>
+                  </div>
+                  <p className="text-xs text-content-muted mt-0.5">
+                    Motor Tauri 2.0 (Rust Core) • React + TypeScript
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="text-[10px] font-bold text-game-success bg-game-success/15 border border-game-success/30 px-3 py-1 rounded-lg uppercase tracking-wider">
+                  ✓ Versión 2.0 Actualizada
+                </span>
+              </div>
+            </motion.div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Card 1: Comportamiento */}
               <motion.div variants={staggerItem} className="card p-6 space-y-5">
