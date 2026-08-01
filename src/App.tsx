@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { TitleBar } from './components/layout/TitleBar';
 import { Sidebar } from './components/layout/Sidebar';
 import { FooterBar } from './components/layout/FooterBar';
+import { SplashScreen } from './components/layout/SplashScreen';
+import { OnboardingModal } from './components/layout/OnboardingModal';
 import { InstancesPage } from './pages/InstancesPage';
 import { ConsolePage } from './pages/ConsolePage';
 import { DiscoverPage } from './pages/DiscoverPage';
@@ -14,6 +16,8 @@ import { useDownloadStore } from './stores/useDownloadStore';
 import { useGameLogs } from './hooks/useGameLogs';
 
 export function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState<'instances' | 'console' | 'settings' | 'discover'>('instances');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAccountSelector, setShowAccountSelector] = useState(false);
@@ -34,8 +38,28 @@ export function App() {
     };
   }, [fetchSettings, fetchAccounts, listenToEvents]);
 
+  const handleSplashFinish = () => {
+    setShowSplash(false);
+    // Show onboarding only on first launch
+    const hasSeenOnboarding = localStorage.getItem('ambar_onboarding_done');
+    if (!hasSeenOnboarding) {
+      setShowOnboarding(true);
+    }
+  };
+
+  const handleOnboardingClose = () => {
+    setShowOnboarding(false);
+    localStorage.setItem('ambar_onboarding_done', 'true');
+  };
+
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-surface-base text-content-primary font-sans antialiased select-none">
+      {/* Initial Animated Splash Screen */}
+      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
+
+      {/* First-launch Onboarding Modal */}
+      {showOnboarding && <OnboardingModal onClose={handleOnboardingClose} />}
+
       {/* Dark Custom TitleBar matching Stitch */}
       <TitleBar />
 
@@ -82,3 +106,4 @@ export function App() {
 }
 
 export default App;
+

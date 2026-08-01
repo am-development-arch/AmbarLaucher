@@ -1,21 +1,31 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Power, Layers, Folder, UserCheck, Trash2, Check, Shield, Bell, HelpCircle, ToggleLeft, ToggleRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Power, Layers, Folder, UserCheck, Trash2, Check, Shield, Bell, HelpCircle, ToggleLeft, ToggleRight, Globe } from 'lucide-react';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { DeviceCodeModal } from '../auth/DeviceCodeModal';
+import { OnboardingModal } from '../layout/OnboardingModal';
 import logoImg from '../../assets/logo.png';
 import { iconProps, iconClass } from '../../lib/icons';
 import { fadeIn, staggerContainer, staggerItem } from '../../lib/motion';
 
 export const SettingsPanel: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const [activeTab, setActiveTab] = useState<'general' | 'java' | 'accounts' | 'appearance' | 'advanced'>('general');
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [startMinimized, setStartMinimized] = useState(false);
   const [showOldVersions, setShowOldVersions] = useState(false);
 
   const { settings, updateSettings, clearCache, isLoading } = useSettingsStore();
   const { accounts } = useAuthStore();
+
+  const handleLanguageChange = (lang: string) => {
+    i18n.changeLanguage(lang);
+    localStorage.setItem('ambar_language', lang);
+    updateSettings({ language: lang });
+  };
 
   return (
     <motion.div
@@ -27,11 +37,9 @@ export const SettingsPanel: React.FC = () => {
       {/* Top Bar Header */}
       <div className="page-header">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-content-primary">
-            Ajustes
-          </h2>
+          <h2 className="text-2xl font-bold tracking-tight text-content-primary">{t('settings.title')}</h2>
           <p className="text-xs text-content-muted mt-0.5 font-medium">
-            Personaliza el comportamiento, apariencia y recursos de Ámbar Launcher.
+            {t('settings.subtitle')}
           </p>
         </div>
 
@@ -39,36 +47,34 @@ export const SettingsPanel: React.FC = () => {
           <button className="btn-ghost p-2">
             <Bell {...iconProps('sm')} className={iconClass('sm')} />
           </button>
-          <button className="btn-ghost p-2">
+          <button className="btn-ghost p-2" onClick={() => setShowOnboarding(true)}>
             <HelpCircle {...iconProps('sm')} className={iconClass('sm')} />
           </button>
         </div>
       </div>
 
-      {/* Settings Navigation Tabs */}
-      <div className="flex gap-6 border-b border-border-subtle pb-2 overflow-x-auto custom-scrollbar">
-        {(
-          [
-            { id: 'general', label: 'General' },
-            { id: 'java', label: 'Java & Runtime' },
-            { id: 'accounts', label: 'Cuentas' },
-            { id: 'appearance', label: 'Apariencia' },
-            { id: 'advanced', label: 'Avanzado' },
-          ] as const
-        ).map((tab) => (
+      {/* Tabs Sub-Navigation Bar */}
+      <div className="flex items-center gap-2 border-b border-border-subtle pb-px">
+        {[
+          { id: 'general', label: t('settings.tab_general') },
+          { id: 'java', label: t('settings.tab_java') },
+          { id: 'accounts', label: t('settings.tab_accounts') },
+          { id: 'appearance', label: t('settings.tab_appearance') },
+          { id: 'advanced', label: t('settings.tab_advanced') },
+        ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`pb-2.5 text-sm font-bold transition-colors duration-fast relative ${
+            onClick={() => setActiveTab(tab.id as any)}
+            className={`px-4 py-2 text-xs font-bold transition-all relative ${
               activeTab === tab.id
-                ? 'text-content-primary'
+                ? 'text-primary'
                 : 'text-content-muted hover:text-content-primary'
             }`}
           >
             <span>{tab.label}</span>
             {activeTab === tab.id && (
-              <motion.span 
-                layoutId="activeTabSettings"
+              <motion.div 
+                layoutId="settingsTabPill" 
                 className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" 
               />
             )}
@@ -103,7 +109,7 @@ export const SettingsPanel: React.FC = () => {
               </div>
               <div className="text-right shrink-0">
                 <span className="text-[10px] font-bold text-game-success bg-game-success/15 border border-game-success/30 px-3 py-1 rounded-lg uppercase tracking-wider">
-                  ✓ Versión 2.0 Actualizada
+                  {t('settings.updated_version')}
                 </span>
               </div>
             </motion.div>
@@ -113,16 +119,16 @@ export const SettingsPanel: React.FC = () => {
                 <div className="flex items-center gap-3 border-b border-border-subtle pb-3">
                   <Power {...iconProps('md')} className={`${iconClass('md')} text-primary`} />
                   <div>
-                    <h3 className="font-bold text-sm text-content-primary">Comportamiento</h3>
-                    <p className="text-xs text-content-muted mt-0.5">Ajustes relacionados con el inicio y cierre de Ámbar.</p>
+                    <h3 className="font-bold text-sm text-content-primary">{t('settings.behavior')}</h3>
+                    <p className="text-xs text-content-muted mt-0.5">{t('settings.behavior_desc')}</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-content-primary block">Cerrar launcher al iniciar el juego</span>
-                      <span className="text-[11px] text-content-muted mt-0.5 block">Libera recursos de memoria mientras juegas.</span>
+                      <span className="text-xs font-bold text-content-primary block">{t('settings.close_on_launch')}</span>
+                      <span className="text-[11px] text-content-muted mt-0.5 block">{t('settings.close_on_launch_desc')}</span>
                     </div>
                     <button
                       onClick={() => updateSettings({ close_on_game_launch: !settings.close_on_game_launch })}
@@ -138,8 +144,8 @@ export const SettingsPanel: React.FC = () => {
 
                   <div className="flex items-center justify-between border-t border-border-subtle pt-4">
                     <div>
-                      <span className="text-xs font-bold text-content-primary block">Iniciar minimizado</span>
-                      <span className="text-[11px] text-content-muted mt-0.5 block">Ámbar se iniciará en la bandeja del sistema.</span>
+                      <span className="text-xs font-bold text-content-primary block">{t('settings.start_minimized')}</span>
+                      <span className="text-[11px] text-content-muted mt-0.5 block">{t('settings.start_minimized_desc')}</span>
                     </div>
                     <button
                       onClick={() => setStartMinimized(!startMinimized)}
@@ -160,16 +166,16 @@ export const SettingsPanel: React.FC = () => {
                 <div className="flex items-center gap-3 border-b border-border-subtle pb-3">
                   <Layers {...iconProps('md')} className={`${iconClass('md')} text-primary`} />
                   <div>
-                    <h3 className="font-bold text-sm text-content-primary">Versiones</h3>
-                    <p className="text-xs text-content-muted mt-0.5">Controla qué versiones están disponibles para descargar.</p>
+                    <h3 className="font-bold text-sm text-content-primary">{t('settings.versions')}</h3>
+                    <p className="text-xs text-content-muted mt-0.5">{t('settings.versions_desc')}</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-content-primary block">Mostrar versiones Snapshot</span>
-                      <span className="text-[11px] text-content-muted mt-0.5 block">Versiones de prueba inestables.</span>
+                      <span className="text-xs font-bold text-content-primary block">{t('settings.show_snapshots')}</span>
+                      <span className="text-[11px] text-content-muted mt-0.5 block">{t('settings.show_snapshots_desc')}</span>
                     </div>
                     <button
                       onClick={() => updateSettings({ show_snapshot_versions: !settings.show_snapshot_versions })}
@@ -185,8 +191,8 @@ export const SettingsPanel: React.FC = () => {
 
                   <div className="flex items-center justify-between border-t border-border-subtle pt-4">
                     <div>
-                      <span className="text-xs font-bold text-content-primary block">Mostrar versiones Beta/Alpha (Antiguas)</span>
-                      <span className="text-[11px] text-content-muted mt-0.5 block">Versiones históricas del juego.</span>
+                      <span className="text-xs font-bold text-content-primary block">{t('settings.show_historical')}</span>
+                      <span className="text-[11px] text-content-muted mt-0.5 block">{t('settings.show_historical_desc')}</span>
                     </div>
                     <button
                       onClick={() => setShowOldVersions(!showOldVersions)}
@@ -201,6 +207,37 @@ export const SettingsPanel: React.FC = () => {
                   </div>
                 </div>
               </motion.div>
+
+              {/* Card 3: Idioma */}
+              <motion.div variants={staggerItem} className="card p-6 space-y-5">
+                <div className="flex items-center gap-3 border-b border-border-subtle pb-3">
+                  <Globe {...iconProps('md')} className={`${iconClass('md')} text-primary`} />
+                  <div>
+                    <h3 className="font-bold text-sm text-content-primary">{t('settings.language')}</h3>
+                    <p className="text-xs text-content-muted mt-0.5">{t('settings.language_desc')}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { id: 'es', label: 'Español (ES)', flag: '🇪🇸' },
+                    { id: 'en', label: 'English (EN)', flag: '🇺🇸' },
+                  ].map((l) => (
+                    <button
+                      key={l.id}
+                      onClick={() => handleLanguageChange(l.id)}
+                      className={`p-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 transition-all duration-fast ${
+                        i18n.language.startsWith(l.id)
+                          ? 'bg-primary-subtle border-primary text-primary shadow-glow'
+                          : 'bg-surface border-border-subtle text-content-muted hover:text-content-primary hover:bg-surface-hover'
+                      }`}
+                    >
+                      <span className="text-base">{l.flag}</span>
+                      <span>{l.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
             </div>
 
             {/* Card 3: Directorios de Trabajo */}
@@ -208,15 +245,15 @@ export const SettingsPanel: React.FC = () => {
               <div className="flex items-center gap-3 border-b border-border-subtle pb-3">
                 <Folder {...iconProps('md')} className={`${iconClass('md')} text-primary`} />
                 <div>
-                  <h3 className="font-bold text-sm text-content-primary">Directorios de Trabajo</h3>
-                  <p className="text-xs text-content-muted mt-0.5">Ubicaciones predeterminadas para instancias y recursos compartidos.</p>
+                  <h3 className="font-bold text-sm text-content-primary">{t('settings.working_dirs')}</h3>
+                  <p className="text-xs text-content-muted mt-0.5">{t('settings.working_dirs_desc')}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="text-xs font-bold text-content-muted block mb-2 font-mono uppercase tracking-wider">
-                    Directorio Principal (.minecraft)
+                    {t('settings.main_dir')}
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -226,14 +263,14 @@ export const SettingsPanel: React.FC = () => {
                       className="input-base font-mono text-xs"
                     />
                     <button className="btn-ghost shrink-0 border border-border-default">
-                      Explorar
+                      {t('common.browse')}
                     </button>
                   </div>
                 </div>
 
                 <div>
                   <label className="text-xs font-bold text-content-muted block mb-2 font-mono uppercase tracking-wider">
-                    Directorio de Instancias (Ámbar)
+                    {t('settings.instances_dir')}
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -243,7 +280,7 @@ export const SettingsPanel: React.FC = () => {
                       className="input-base font-mono text-xs"
                     />
                     <button className="btn-ghost shrink-0 border border-border-default">
-                      Explorar
+                      {t('common.browse')}
                     </button>
                   </div>
                 </div>
@@ -389,6 +426,7 @@ export const SettingsPanel: React.FC = () => {
       </motion.div>
 
       {showAuthModal && <DeviceCodeModal onClose={() => setShowAuthModal(false)} />}
+      {showOnboarding && <OnboardingModal onClose={() => setShowOnboarding(false)} />}
     </motion.div>
   );
 };

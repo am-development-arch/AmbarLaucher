@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 
 import { 
@@ -83,6 +84,7 @@ interface InstanceDetailViewProps {
 }
 
 export const InstanceDetailView: React.FC<InstanceDetailViewProps> = ({ instance, onBack }) => {
+  const { t } = useTranslation();
   const { launchInstance, stopInstance, isGameRunning, isLaunching, launchingInstanceName } = useGameStore();
   const { isDownloading, activeDownload } = useDownloadStore();
 
@@ -396,7 +398,7 @@ export const InstanceDetailView: React.FC<InstanceDetailViewProps> = ({ instance
           <button
             onClick={onBack}
             className="p-2.5 rounded-2xl bg-surface-elevated hover:bg-surface-hover border border-border-subtle text-content-muted hover:text-content-primary transition-colors duration-fast shrink-0 shadow-card"
-            title="Volver a lista de instancias"
+            title={t('detail.back')}
           >
             <ArrowLeft {...iconProps('md')} className={iconClass('md')} />
           </button>
@@ -417,7 +419,7 @@ export const InstanceDetailView: React.FC<InstanceDetailViewProps> = ({ instance
                 </span>
               </div>
               <p className="text-xs text-content-muted font-medium mt-0.5 truncate">
-                Tiempo jugado: <span className="font-mono text-content-secondary font-bold">{formatTimePlayed(instance.total_time_played_seconds || 0)}</span>
+                {t('detail.time_played')}: <span className="font-mono text-content-secondary font-bold">{formatTimePlayed(instance.total_time_played_seconds || 0)}</span>
               </p>
             </div>
           </div>
@@ -428,7 +430,7 @@ export const InstanceDetailView: React.FC<InstanceDetailViewProps> = ({ instance
           <button
             onClick={handleOpenFolder}
             className="btn-ghost p-2.5 border border-border-subtle rounded-xl"
-            title="Abrir carpeta de la instancia"
+            title={t('detail.open_folder')}
           >
             <Folder {...iconProps('sm')} className={iconClass('sm')} />
           </button>
@@ -440,7 +442,7 @@ export const InstanceDetailView: React.FC<InstanceDetailViewProps> = ({ instance
               className="px-5 py-2.5 bg-game-danger hover:bg-game-danger/90 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-card transition-colors duration-fast"
             >
               <Square {...iconProps('sm')} className={iconClass('sm')} />
-              <span>Detener Juego</span>
+              <span>{t('common.stop')}</span>
             </button>
           ) : (
             <button
@@ -451,12 +453,12 @@ export const InstanceDetailView: React.FC<InstanceDetailViewProps> = ({ instance
               {isCurrentLaunching ? (
                 <>
                   <Loader2 {...iconProps('sm')} className={`${iconClass('sm')} animate-spin`} />
-                  <span>Iniciando...</span>
+                  <span>{t('common.launching')}</span>
                 </>
               ) : (
                 <>
                   <Play {...iconProps('sm')} className={iconClass('sm')} />
-                  <span>JUGAR</span>
+                  <span>{t('common.play')}</span>
                 </>
               )}
             </button>

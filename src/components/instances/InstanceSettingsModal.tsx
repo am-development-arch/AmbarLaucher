@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { X, Settings2, Cpu, Monitor, Terminal, Globe, Save, Folder, Check, Loader2 } from 'lucide-react';
 import { InstanceSummary, InstanceConfig } from '../../types';
@@ -13,6 +14,7 @@ interface InstanceSettingsModalProps {
 }
 
 export const InstanceSettingsModal: React.FC<InstanceSettingsModalProps> = ({ instance, onClose }) => {
+  const { t } = useTranslation();
   const { renameInstance, fetchInstances } = useInstanceStore();
 
   const [loading, setLoading] = useState(true);
@@ -292,7 +294,7 @@ export const InstanceSettingsModal: React.FC<InstanceSettingsModalProps> = ({ in
               className="btn-ghost text-xs border border-border-subtle px-3.5 py-2 flex items-center gap-2"
             >
               <Folder className="w-4 h-4 text-primary" />
-              <span>Abrir Carpeta</span>
+              <span>{t('detail.open_folder')}</span>
             </button>
 
             <div className="flex items-center gap-3">
@@ -301,7 +303,7 @@ export const InstanceSettingsModal: React.FC<InstanceSettingsModalProps> = ({ in
                 onClick={onClose}
                 className="btn-ghost text-xs px-4 py-2"
               >
-                Cancelar
+                {t('common.cancel')}
               </button>
 
               <button
@@ -314,7 +316,7 @@ export const InstanceSettingsModal: React.FC<InstanceSettingsModalProps> = ({ in
                 ) : (
                   <Save className="w-4 h-4" />
                 )}
-                <span>Guardar Cambios</span>
+                <span>{t('common.save')}</span>
               </button>
             </div>
           </div>

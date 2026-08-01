@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Trash2, Copy, Search, Check, Bell, HelpCircle } from 'lucide-react';
 import { useGameStore } from '../../stores/useGameStore';
 import { iconClass, iconProps } from '../../lib/icons';
 import { fadeIn } from '../../lib/motion';
 
 export const LiveConsole: React.FC = () => {
+  const { t } = useTranslation();
   const { logs, clearLogs } = useGameStore();
   const [filterText, setFilterText] = useState('');
   const [filterLevel, setFilterLevel] = useState<'ALL' | 'INFO' | 'WARN' | 'ERROR'>('ALL');
@@ -41,9 +43,9 @@ export const LiveConsole: React.FC = () => {
     >
       <div className="page-header">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-content-primary">Consola en vivo</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-content-primary">{t('console.title')}</h2>
           <p className="text-xs text-content-muted mt-0.5 font-medium">
-            Monitoreo de la instancia activa en tiempo real
+            {t('console.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-1 text-content-muted">
@@ -81,7 +83,7 @@ export const LiveConsole: React.FC = () => {
               type="text"
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
-              placeholder="Buscar logs..."
+              placeholder={t('common.search')}
               className="input-base pl-8 py-1.5 text-xs w-48"
             />
           </div>
@@ -92,7 +94,7 @@ export const LiveConsole: React.FC = () => {
             ) : (
               <Copy {...iconProps('xs')} className={iconClass('xs')} />
             )}
-            <span>{copied ? 'Copiado' : 'Copiar'}</span>
+            <span>{copied ? 'Copied' : t('console.copy')}</span>
           </button>
 
           <button
@@ -100,7 +102,7 @@ export const LiveConsole: React.FC = () => {
             className="btn-ghost text-xs border border-border-subtle px-3.5 py-1.5 text-game-danger hover:bg-game-danger/10 hover:border-game-danger/30"
           >
             <Trash2 {...iconProps('xs')} className={iconClass('xs')} />
-            <span>Limpiar</span>
+            <span>{t('console.clear')}</span>
           </button>
         </div>
       </div>
@@ -152,7 +154,7 @@ export const LiveConsole: React.FC = () => {
             })
           ) : (
             <div className="py-24 text-center text-content-muted font-mono text-xs">
-              [SYSTEM] No hay logs capturados. Inicia una instancia de Minecraft para ver la salida en tiempo real.
+              [SYSTEM] No logs captured yet. Launch a Minecraft instance to view output in real time.
             </div>
           )}
         </div>

@@ -4,21 +4,21 @@ import { iconClass, iconProps } from '../../lib/icons';
 import { useDownloadStore } from '../../stores/useDownloadStore';
 
 const MINECRAFT_FACTS = [
-  "¿Sabías que? Los Creepers nacieron por un error al intentar crear el modelo 3D de un cerdo.",
-  "¿Sabías que? Si nombras a una oveja 'jeb_', su lana cambiará constantemente de color.",
-  "¿Sabías que? Si nombras a cualquier mob 'Dinnerbone' o 'Grumm', este se pondrá patas arriba.",
-  "¿Sabías que? El sonido chillón de los Ghasts es la grabación del gato del compositor C418 durmiendo.",
-  "¿Sabías que? Darle una galleta a un loro en Minecraft causará que este muera en el juego.",
-  "¿Sabías que? El primer nombre con el que Notch creó Minecraft fue simplemente 'Cave Game'.",
-  "¿Sabías que? Un día completo en el juego (día y noche) dura exactamente 20 minutos reales.",
-  "¿Sabías que? Los gatos ahuyentan a los Creepers y los Phantoms, por lo que son excelentes guardianes.",
-  "¿Sabías que? Si le pones una etiqueta llamada 'Toast' a un conejo, cambiará a una textura conmemorativa.",
-  "¿Sabías que? El bloque de Netherita y sus herramientas flotan sobre la lava sin quemarse.",
-  "¿Sabías que? Los Endermen hablan en inglés distorsionado y al revés (dicen 'Hi', 'Hello', 'What's up').",
-  "¿Sabías que? La dragona del End tiene un nombre oficial otorgado por Notch: 'Jean?'.",
-  "¿Sabías que? En las versiones alpha, las calabazas eran más difíciles de encontrar que los diamantes.",
-  "¿Sabías que? El disco de música '11' contiene sonidos escalofriantes de un jugador huyendo y prendiendo fuego.",
-  "¿Sabías que? Las brujas no reciben daño por ahogamiento ni por sus propias pociones de veneno."
+  "Did you know? Creepers were created by mistake when trying to model a 3D pig.",
+  "Did you know? Naming a sheep 'jeb_' makes its wool continuously cycle through rainbow colors.",
+  "Did you know? Naming any mob 'Dinnerbone' or 'Grumm' turns it upside down.",
+  "Did you know? The Ghast's high-pitched sound is actually a recording of C418's sleeping cat.",
+  "Did you know? Feeding a cookie to a parrot in Minecraft will kill it.",
+  "Did you know? The original name Notch gave to Minecraft was simply 'Cave Game'.",
+  "Did you know? A full day-night cycle in Minecraft lasts exactly 20 real-life minutes.",
+  "Did you know? Cats scare away Creepers and Phantoms, making them excellent guardians.",
+  "Did you know? Naming a rabbit 'Toast' changes its texture to a special memory skin.",
+  "Did you know? Netherite blocks and tools float on lava without burning.",
+  "Did you know? Endermen speak distorted, reversed English words like 'Hi', 'Hello', and 'What's up'.",
+  "Did you know? The Ender Dragon's official name given by Notch is 'Jean?'.",
+  "Did you know? In Alpha versions, pumpkins were rarer to find than diamonds.",
+  "Did you know? Music Disc 11 contains eerie sounds of a player running and lighting fires.",
+  "Did you know? Witches do not take damage from drowning or their own poison potions."
 ];
 
 interface FooterBarProps {
@@ -50,7 +50,7 @@ export const FooterBar: React.FC<FooterBarProps> = () => {
       <div 
         onClick={handleNextFact}
         className="flex items-center gap-2 min-w-0 cursor-pointer hover:text-content-primary transition-colors duration-fast group"
-        title="Haz clic para ver otro dato curioso"
+        title="Click to see another fun fact"
       >
         <Sparkles {...iconProps('xs')} className={`${iconClass('xs')} text-primary shrink-0 group-hover:rotate-12 transition-transform duration-fast`} />
         <span className="font-medium text-xs text-content-secondary group-hover:text-content-primary truncate transition-colors duration-fast">

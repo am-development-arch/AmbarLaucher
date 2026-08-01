@@ -66,7 +66,69 @@
   }
 
   [data-theme='dark'] {
-    /* Same dark palette — hook for future light theme */
+    --color-bg-base: #0f0f0f;
+    --color-bg-surface: #1a1a1a;
+    --color-bg-elevated: #262626;
+    --color-bg-muted: #2e2e2e;
+    --color-bg-overlay: #333333;
+    --color-bg-surface-hover: #222222;
+
+    --color-primary: var(--amber-500);
+    --color-primary-hover: var(--amber-400);
+    --color-primary-active: var(--amber-600);
+    --color-primary-muted: color-mix(in srgb, var(--amber-500) 15%, transparent);
+    --color-primary-subtle: color-mix(in srgb, var(--amber-500) 8%, transparent);
+    --color-primary-foreground: #0f0f0f;
+
+    --color-border-subtle: #2a2a2a;
+    --color-border-default: #333333;
+    --color-border-strong: #404040;
+
+    --color-text-primary: #f5f5f5;
+    --color-text-secondary: #a3a3a3;
+    --color-text-muted: #737373;
+    --color-text-disabled: #525252;
+
+    --color-success: #22c55e;
+    --color-danger: #ef4444;
+    --color-warning: var(--amber-500);
+
+    --shadow-card: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px var(--color-border-subtle);
+    --shadow-elevated: 0 4px 16px rgb(0 0 0 / 0.45), 0 0 0 1px var(--color-border-subtle);
+    --shadow-glow: 0 0 20px color-mix(in srgb, var(--amber-500) 25%, transparent);
+  }
+
+  [data-theme='light'] {
+    --color-bg-base: #f5f5f4;
+    --color-bg-surface: #ffffff;
+    --color-bg-elevated: #fafaf9;
+    --color-bg-muted: #e7e5e4;
+    --color-bg-overlay: #d6d3d1;
+    --color-bg-surface-hover: #f0efed;
+
+    --color-primary: var(--amber-600);
+    --color-primary-hover: var(--amber-500);
+    --color-primary-active: var(--amber-700);
+    --color-primary-muted: color-mix(in srgb, var(--amber-600) 18%, transparent);
+    --color-primary-subtle: color-mix(in srgb, var(--amber-600) 8%, transparent);
+    --color-primary-foreground: #ffffff;
+
+    --color-border-subtle: #e7e5e4;
+    --color-border-default: #d6d3d1;
+    --color-border-strong: #a8a29e;
+
+    --color-text-primary: #1c1917;
+    --color-text-secondary: #57534e;
+    --color-text-muted: #78716c;
+    --color-text-disabled: #a8a29e;
+
+    --color-success: #16a34a;
+    --color-danger: #dc2626;
+    --color-warning: var(--amber-600);
+
+    --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08), 0 0 0 1px var(--color-border-subtle);
+    --shadow-elevated: 0 4px 16px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-border-subtle);
+    --shadow-glow: 0 0 20px color-mix(in srgb, var(--amber-500) 15%, transparent);
   }
 
   *,
