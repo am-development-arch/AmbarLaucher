@@ -10,7 +10,7 @@ interface DownloadState {
   isLoadingManifest: boolean;
   isDownloading: boolean;
   fetchManifest: () => Promise<void>;
-  startDownloadVersion: (versionId: string) => Promise<void>;
+  startDownloadVersion: (versionId: string, modLoader?: string, loaderVersion?: string) => Promise<void>;
   listenToEvents: () => () => void;
 }
 
@@ -31,10 +31,10 @@ export const useDownloadStore = create<DownloadState>((set) => ({
     }
   },
 
-  startDownloadVersion: async (versionId: string) => {
+  startDownloadVersion: async (versionId: string, modLoader?: string, loaderVersion?: string) => {
     set({ isDownloading: true, downloadError: null });
     try {
-      await invokeCommand('download_version', { versionId });
+      await invokeCommand('download_version', { versionId, modLoader, loaderVersion });
       set({ isDownloading: false, activeDownload: null });
     } catch (err: unknown) {
       set({ downloadError: String(err), isDownloading: false, activeDownload: null });
@@ -46,12 +46,17 @@ export const useDownloadStore = create<DownloadState>((set) => ({
       set({ activeDownload: event.payload, isDownloading: true });
     });
 
+    const unlistenComplete = listen<string>('ambar:download:complete', () => {
+      set({ isDownloading: false, activeDownload: null });
+    });
+
     const unlistenError = listen<DownloadErrorEvent>('ambar:download:error', (event) => {
       set({ downloadError: event.payload.message, isDownloading: false, activeDownload: null });
     });
 
     return () => {
       unlistenProgress.then((u) => u());
+      unlistenComplete.then((u) => u());
       unlistenError.then((u) => u());
     };
   },

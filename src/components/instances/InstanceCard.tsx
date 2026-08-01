@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, Square, Loader2, MoreVertical, Copy, Trash2, Edit2, Download } from 'lucide-react';
+import { Play, Square, Loader2, MoreVertical, Copy, Trash2, Edit2, Download, Settings2 } from 'lucide-react';
 import { InstanceSummary, DownloadProgressEvent } from '../../types';
 import logoImg from '../../assets/logo.png';
+import { iconClass, iconProps } from '../../lib/icons';
+import { hoverScale } from '../../lib/motion';
 
 interface InstanceCardProps {
   instance: InstanceSummary;
@@ -11,6 +13,7 @@ interface InstanceCardProps {
   onPlay: () => void;
   onStop: () => void;
   onRename: () => void;
+  onSettings: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
   isGameRunning: boolean;
@@ -26,6 +29,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
   onPlay,
   onStop,
   onRename,
+  onSettings,
   onDuplicate,
   onDelete,
   isGameRunning,
@@ -47,7 +51,12 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
     if (!isoStr) return 'Nunca';
     try {
       const date = new Date(isoStr);
-      return date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleDateString('es-ES', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
     } catch {
       return 'Fecha desconocida';
     }
@@ -56,9 +65,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
   const formatBytes = (bytes: number): string => {
     if (!bytes || bytes <= 0) return '0 MB';
     const mb = bytes / (1024 * 1024);
-    if (mb < 1) {
-      return `${(bytes / 1024).toFixed(1)} KB`;
-    }
+    if (mb < 1) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${mb.toFixed(1)} MB`;
   };
 
@@ -71,50 +78,61 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
 
   return (
     <motion.div
-      whileHover={{ y: -4, scale: 1.01 }}
-      transition={{ duration: 0.15, ease: 'easeOut' }}
+      variants={hoverScale}
+      initial="rest"
+      whileHover="hover"
+      whileTap="tap"
       onClick={onSelect}
-      className={`relative p-5 rounded-2xl bg-[#1c1a17] border transition-all cursor-pointer select-none group shadow-lg ${
+      className={`relative p-5 rounded-2xl bg-surface-elevated border transition-all duration-base ease-smooth cursor-pointer select-none group shadow-card ${
         isSelected
-          ? 'border-amber-400 ring-2 ring-amber-400/20'
-          : 'border-[#2e2a24] hover:border-amber-400/50'
+          ? 'border-primary ring-2 ring-primary/20 shadow-glow'
+          : 'border-border-subtle hover:border-primary/40'
       }`}
     >
-      {/* Menu Options Button */}
       <div className="absolute top-4 right-4 z-10">
         <button
           onClick={(e) => {
             e.stopPropagation();
             setShowMenu(!showMenu);
           }}
-          className="p-1.5 rounded-lg text-[#8c8375] hover:bg-[#28231c] hover:text-white transition"
+          className="p-1.5 rounded-lg text-content-muted hover:bg-surface-hover hover:text-content-primary transition-colors duration-fast"
         >
-          <MoreVertical className="w-4 h-4" />
+          <MoreVertical {...iconProps('sm')} className={iconClass('sm')} />
         </button>
 
         {showMenu && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute right-0 mt-1 w-40 bg-[#221e1a] border border-[#383128] rounded-xl shadow-2xl py-1 z-20"
+            className="absolute right-0 mt-1 w-40 bg-surface-overlay border border-border-default rounded-xl shadow-elevated py-1 z-20"
           >
             <button
               onClick={() => {
                 setShowMenu(false);
                 onRename();
               }}
-              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-[#2b251e] flex items-center gap-2 text-white transition"
+              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-surface-hover flex items-center gap-2 text-content-primary transition-colors duration-fast"
             >
-              <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+              <Edit2 {...iconProps('xs')} className={`${iconClass('xs')} text-primary`} />
               <span>Renombrar</span>
+            </button>
+            <button
+              onClick={() => {
+                setShowMenu(false);
+                onSettings();
+              }}
+              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-surface-hover flex items-center gap-2 text-content-primary transition-colors duration-fast"
+            >
+              <Settings2 {...iconProps('xs')} className={`${iconClass('xs')} text-content-muted`} />
+              <span>Ajustes</span>
             </button>
             <button
               onClick={() => {
                 setShowMenu(false);
                 onDuplicate();
               }}
-              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-[#2b251e] flex items-center gap-2 text-white transition"
+              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-surface-hover flex items-center gap-2 text-content-primary transition-colors duration-fast"
             >
-              <Copy className="w-3.5 h-3.5 text-blue-400" />
+              <Copy {...iconProps('xs')} className={`${iconClass('xs')} text-content-secondary`} />
               <span>Duplicar</span>
             </button>
             <button
@@ -122,65 +140,61 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
                 setShowMenu(false);
                 onDelete();
               }}
-              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-red-500/10 text-red-400 flex items-center gap-2 transition"
+              className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-game-danger/10 text-game-danger flex items-center gap-2 transition-colors duration-fast"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 {...iconProps('xs')} className={iconClass('xs')} />
               <span>Eliminar</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Instance Header */}
       <div className="flex items-center gap-3.5 mb-4">
-        <div className="w-12 h-12 rounded-xl bg-[#28231c] border border-[#3b342a] p-2 flex items-center justify-center shrink-0 shadow-inner">
-          <img src={logoImg} alt="Minecraft Icon" className="w-full h-full object-contain" />
+        <div className="w-12 h-12 rounded-xl bg-surface-muted border border-border-default p-2 flex items-center justify-center shrink-0">
+          <img src={logoImg} alt="Minecraft" className="w-full h-full object-contain" />
         </div>
         <div className="overflow-hidden pr-6">
-          <h3 className="font-extrabold text-base tracking-tight text-white truncate group-hover:text-amber-400 transition">
+          <h3 className="font-bold text-base tracking-tight text-content-primary truncate group-hover:text-primary transition-colors duration-fast">
             {instance.name}
           </h3>
-          <span className="inline-block px-2.5 py-0.5 text-[11px] font-mono font-extrabold rounded-md bg-[#292318] text-amber-400 border border-[#453a26] mt-1">
+          <span className="badge-version mt-1">
             {instance.version}
+            {instance.mod_loader ? ` · ${instance.mod_loader.toUpperCase()}` : ''}
           </span>
         </div>
       </div>
 
-      {/* Meta Stats Layout */}
-      <div className="space-y-1.5 text-xs text-[#8c8375] mb-5 pt-1">
+      <div className="space-y-1.5 text-xs text-content-muted mb-5">
         <div className="flex items-center justify-between">
           <span>Tiempo jugado</span>
-          <span className="font-bold text-white font-mono">{formatTimePlayed(instance.total_time_played_seconds)}</span>
+          <span className="font-bold text-content-primary font-mono">
+            {formatTimePlayed(instance.total_time_played_seconds)}
+          </span>
         </div>
         <div className="flex items-center justify-between">
           <span>Última vez</span>
-          <span className="font-bold text-white font-mono">{formatDate(instance.last_played)}</span>
+          <span className="font-bold text-content-primary font-mono">{formatDate(instance.last_played)}</span>
         </div>
       </div>
 
-      {/* Action Button Section */}
       {isCurrentCardDownloading ? (
-        <div className="p-3 bg-[#262017] border border-amber-400/40 rounded-xl space-y-2">
-          <div className="flex items-center justify-between text-xs font-extrabold text-amber-400">
+        <div className="p-3 bg-primary-subtle border border-primary/30 rounded-xl space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-primary">
             <div className="flex items-center gap-1.5 truncate pr-2">
-              <Download className="w-3.5 h-3.5 animate-bounce shrink-0 text-amber-400" />
-              <span className="truncate">DESCARGANDO</span>
+              <Download {...iconProps('xs')} className={`${iconClass('xs')} animate-bounce shrink-0`} />
+              <span className="truncate uppercase tracking-wide">Descargando</span>
             </div>
-            <span className="font-mono text-xs font-extrabold shrink-0">
-              {activeDownload.percentage.toFixed(0)}%
-            </span>
+            <span className="font-mono shrink-0">{activeDownload.percentage.toFixed(0)}%</span>
           </div>
-
-          <div className="w-full bg-[#171411] h-2 rounded-full overflow-hidden">
+          <div className="progress-track h-2">
             <div
-              className="bg-amber-400 h-full rounded-full transition-all duration-200"
+              className="progress-fill"
               style={{ width: `${Math.min(100, Math.max(0, activeDownload.percentage))}%` }}
             />
           </div>
-
-          <div className="flex items-center justify-between text-[10px] font-mono text-[#8c8375] truncate pt-0.5">
+          <div className="flex items-center justify-between text-[10px] font-mono text-content-muted truncate pt-0.5">
             <span className="truncate pr-2">{activeDownload.file_name}</span>
-            <span className="shrink-0 font-bold text-amber-400">
+            <span className="shrink-0 font-bold text-primary">
               {activeDownload.total > 0
                 ? `${formatBytes(activeDownload.current)} / ${formatBytes(activeDownload.total)}`
                 : formatBytes(activeDownload.current)}
@@ -193,18 +207,18 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
             e.stopPropagation();
             onStop();
           }}
-          className="w-full py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white shadow-lg transition active:scale-[0.98]"
+          className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-game-danger hover:bg-game-danger/90 text-white shadow-card transition-colors duration-fast"
         >
-          <Square className="w-4 h-4 fill-current animate-pulse" />
-          <span>DETENER JUEGO</span>
+          <Square {...iconProps('sm')} className={`${iconClass('sm')} fill-current animate-pulse`} />
+          <span>Detener juego</span>
         </button>
       ) : isCurrentCardLaunching ? (
         <button
           disabled
-          className="w-full py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/20 text-amber-400 border border-amber-400/40 cursor-wait"
+          className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-primary-muted text-primary border border-primary/40 cursor-wait"
         >
-          <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-          <span>INICIALIZANDO...</span>
+          <Loader2 {...iconProps('sm')} className={`${iconClass('sm')} animate-spin`} />
+          <span>Inicializando...</span>
         </button>
       ) : (
         <button
@@ -213,14 +227,14 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
             e.stopPropagation();
             onPlay();
           }}
-          className={`w-full py-3 rounded-xl font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-md ${
+          className={`w-full py-3.5 rounded-xl font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-fast ${
             isGameRunning
-              ? 'bg-[#292520] text-[#6b6255] cursor-not-allowed border border-[#38322a]'
-              : 'bg-amber-400 hover:bg-amber-300 text-black shadow-amber-400/10 active:scale-[0.98]'
+              ? 'bg-surface-muted text-content-disabled cursor-not-allowed border border-border-subtle'
+              : 'btn-primary shadow-glow py-3.5'
           }`}
         >
-          <Play className="w-4 h-4 fill-current" />
-          <span>JUGAR</span>
+          <Play {...iconProps('sm')} className={`${iconClass('sm')} fill-current`} />
+          <span>Jugar</span>
         </button>
       )}
     </motion.div>

@@ -2,7 +2,9 @@ use std::path::PathBuf;
 use std::fs;
 use reqwest::Client;
 use zip::ZipArchive;
+use tauri::Emitter;
 use crate::utils::paths::get_java_dir;
+use crate::download::downloader::{emit_download_log, DownloadProgressEvent};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum JavaFeatureVersion {
@@ -37,7 +39,11 @@ pub fn get_required_java_version(mc_version: &str) -> JavaFeatureVersion {
 }
 
 /// Garantiza que el runtime de Java adecuado esté disponible en AmbarLauncher/java/
-pub async fn ensure_java_runtime(client: &Client, mc_version: &str) -> Result<PathBuf, String> {
+pub async fn ensure_java_runtime(
+    client: &Client,
+    mc_version: &str,
+    app_handle: Option<&tauri::AppHandle>,
+) -> Result<PathBuf, String> {
     let java_ver = get_required_java_version(mc_version);
     let target_dir = get_java_dir().join(java_ver.folder_name());
     let java_exe = target_dir.join("bin").join("java.exe");
@@ -47,13 +53,10 @@ pub async fn ensure_java_runtime(client: &Client, mc_version: &str) -> Result<Pa
         return Ok(java_exe);
     }
 
-    tracing::info!(
-        "Descargando runtime Java {} para Minecraft {}...",
-        java_ver.folder_name(),
-        mc_version
-    );
+    let log_msg = format!("Iniciando descarga de runtime Java JDK {} para Minecraft {}...", java_ver.folder_name(), mc_version);
+    tracing::info!("{}", log_msg);
+    emit_download_log(app_handle, &log_msg);
 
-    // Endpoint de Adoptium API v3 para Windows x64 JDK/JRE zip
     let adoptium_feature = match java_ver {
         JavaFeatureVersion::Java8 => "8",
         JavaFeatureVersion::Java16 => "16",
@@ -65,6 +68,20 @@ pub async fn ensure_java_runtime(client: &Client, mc_version: &str) -> Result<Pa
         "https://api.adoptium.net/v3/binary/latest/{}/ga/windows/x64/jdk/hotspot/normal/eclipse",
         adoptium_feature
     );
+
+    if let Some(app) = app_handle {
+        let _ = app.emit(
+            "ambar:download:progress",
+            DownloadProgressEvent {
+                version_id: Some(mc_version.to_string()),
+                file_name: format!("Java JDK {} (Descargando)", java_ver.folder_name()),
+                current: 0,
+                total: 50 * 1024 * 1024,
+                percentage: 10.0,
+                speed_kbps: 0.0,
+            },
+        );
+    }
 
     let res = client
         .get(&url)
@@ -79,10 +96,46 @@ pub async fn ensure_java_runtime(client: &Client, mc_version: &str) -> Result<Pa
         ));
     }
 
+    let total_size = res.content_length().unwrap_or(50 * 1024 * 1024);
+
+    if let Some(app) = app_handle {
+        let size_mb = total_size as f64 / (1024.0 * 1024.0);
+        emit_download_log(app_handle, &format!("Descargando paquete de Java JDK {} ({:.1} MB)...", java_ver.folder_name(), size_mb));
+        let _ = app.emit(
+            "ambar:download:progress",
+            DownloadProgressEvent {
+                version_id: Some(mc_version.to_string()),
+                file_name: format!("Java JDK {} ({:.1} MB)", java_ver.folder_name(), size_mb),
+                current: total_size / 2,
+                total: total_size,
+                percentage: 50.0,
+                speed_kbps: 0.0,
+            },
+        );
+    }
+
     let bytes = res
         .bytes()
         .await
         .map_err(|e| format!("Error leyendo zip de Java: {}", e))?;
+
+    let extract_msg = format!("Extrayendo e instalando Java JDK {} en el disco...", java_ver.folder_name());
+    tracing::info!("{}", extract_msg);
+    emit_download_log(app_handle, &extract_msg);
+
+    if let Some(app) = app_handle {
+        let _ = app.emit(
+            "ambar:download:progress",
+            DownloadProgressEvent {
+                version_id: Some(mc_version.to_string()),
+                file_name: format!("Java JDK {} (Extrayendo en disco)", java_ver.folder_name()),
+                current: total_size,
+                total: total_size,
+                percentage: 90.0,
+                speed_kbps: 0.0,
+            },
+        );
+    }
 
     let reader = std::io::Cursor::new(bytes);
     let mut archive = ZipArchive::new(reader)
@@ -96,7 +149,6 @@ pub async fn ensure_java_runtime(client: &Client, mc_version: &str) -> Result<Pa
         let mut file = archive.by_index(i).map_err(|e| e.to_string())?;
         let outpath = match file.enclosed_name() {
             Some(path) => {
-                // Stripar el primer componente del path para colocarlo directamente en target_dir
                 let mut components = path.components();
                 components.next(); // omitir directorio contenedor
                 target_dir.join(components.as_path())
@@ -120,7 +172,22 @@ pub async fn ensure_java_runtime(client: &Client, mc_version: &str) -> Result<Pa
     }
 
     if java_exe.exists() {
-        tracing::info!("Runtime Java {} instalado exitosamente en {:?}", java_ver.folder_name(), java_exe);
+        let done_msg = format!("¡Runtime Java JDK {} instalado exitosamente!", java_ver.folder_name());
+        tracing::info!("{}", done_msg);
+        emit_download_log(app_handle, &done_msg);
+        if let Some(app) = app_handle {
+            let _ = app.emit(
+                "ambar:download:progress",
+                DownloadProgressEvent {
+                    version_id: Some(mc_version.to_string()),
+                    file_name: format!("Java JDK {} (Instalado)", java_ver.folder_name()),
+                    current: total_size,
+                    total: total_size,
+                    percentage: 100.0,
+                    speed_kbps: 0.0,
+                },
+            );
+        }
         Ok(java_exe)
     } else {
         Err(format!("No se encontró java.exe tras extraer Java {} en {:?}", java_ver.folder_name(), target_dir))

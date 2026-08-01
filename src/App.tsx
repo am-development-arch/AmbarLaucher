@@ -4,6 +4,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { FooterBar } from './components/layout/FooterBar';
 import { InstancesPage } from './pages/InstancesPage';
 import { ConsolePage } from './pages/ConsolePage';
+import { DiscoverPage } from './pages/DiscoverPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DeviceCodeModal } from './components/auth/DeviceCodeModal';
 import { AccountSelector } from './components/auth/AccountSelector';
@@ -13,7 +14,7 @@ import { useDownloadStore } from './stores/useDownloadStore';
 import { useGameLogs } from './hooks/useGameLogs';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'instances' | 'console' | 'settings'>('instances');
+  const [activeTab, setActiveTab] = useState<'instances' | 'console' | 'settings' | 'discover'>('instances');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAccountSelector, setShowAccountSelector] = useState(false);
 
@@ -34,7 +35,7 @@ export function App() {
   }, [fetchSettings, fetchAccounts, listenToEvents]);
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)] font-sans antialiased select-none">
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-surface-base text-content-primary font-sans antialiased select-none">
       {/* Dark Custom TitleBar matching Stitch */}
       <TitleBar />
 
@@ -62,6 +63,7 @@ export function App() {
           {/* Page Content */}
           <main className="flex-1 overflow-y-auto p-6">
             {activeTab === 'instances' && <InstancesPage onOpenAuthModal={() => setShowAuthModal(true)} />}
+            {activeTab === 'discover' && <DiscoverPage />}
             {activeTab === 'console' && <ConsolePage />}
             {activeTab === 'settings' && <SettingsPage />}
           </main>

@@ -17,6 +17,8 @@ export interface GameArgs {
 export interface Instance {
   name: string;
   version: string;
+  mod_loader?: string;
+  loader_version?: string;
   created_at: string;
   last_played: string | null;
   total_time_played_seconds: number;
@@ -25,9 +27,13 @@ export interface Instance {
   icon?: string;
 }
 
+export type InstanceConfig = Instance;
+
 export interface InstanceSummary {
   name: string;
   version: string;
+  mod_loader?: string;
+  loader_version?: string;
   last_played: string | null;
   total_time_played_seconds: number;
   is_running?: boolean;
@@ -36,8 +42,29 @@ export interface InstanceSummary {
 export interface CreateInstanceRequest {
   name: string;
   version: string;
+  mod_loader?: string;
+  loader_version?: string;
   max_memory_mb: number;
   width: number;
   height: number;
   extra_jvm_args?: string;
+}
+
+export interface FabricLoaderVersion {
+  version: string;
+  stable: boolean;
+}
+
+export interface FabricGameVersion {
+  version: string;
+  stable: boolean;
+}
+
+export interface ForgeVersionEntry {
+  version: string;
+  is_recommended: boolean;
+}
+
+export interface NeoForgeVersionEntry {
+  version: string;
 }

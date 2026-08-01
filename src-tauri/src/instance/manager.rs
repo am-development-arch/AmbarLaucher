@@ -27,6 +27,8 @@ pub struct GameArgs {
 pub struct InstanceConfig {
     pub name: String,
     pub version: String,
+    pub mod_loader: Option<String>,
+    pub loader_version: Option<String>,
     pub created_at: String,
     pub last_played: Option<String>,
     pub total_time_played_seconds: u64,
@@ -38,6 +40,8 @@ pub struct InstanceConfig {
 pub struct InstanceSummary {
     pub name: String,
     pub version: String,
+    pub mod_loader: Option<String>,
+    pub loader_version: Option<String>,
     pub last_played: Option<String>,
     pub total_time_played_seconds: u64,
     pub is_running: bool,
@@ -47,6 +51,8 @@ pub struct InstanceSummary {
 pub struct CreateInstanceRequest {
     pub name: String,
     pub version: String,
+    pub mod_loader: Option<String>,
+    pub loader_version: Option<String>,
     pub max_memory_mb: u32,
     pub width: u32,
     pub height: u32,
@@ -68,6 +74,22 @@ impl InstanceManager {
         Self::get_instance_dir(name).join("instance.json")
     }
 
+    pub fn get_instance_versions_dir(name: &str) -> PathBuf {
+        Self::get_instance_dir(name).join("versions")
+    }
+
+    pub fn get_instance_libraries_dir(name: &str) -> PathBuf {
+        Self::get_instance_dir(name).join("libraries")
+    }
+
+    pub fn get_instance_assets_dir(name: &str) -> PathBuf {
+        Self::get_instance_dir(name).join("assets")
+    }
+
+    pub fn get_instance_natives_dir(name: &str, version_id: &str) -> PathBuf {
+        Self::get_instance_versions_dir(name).join(version_id).join("natives")
+    }
+
     pub fn create_instance(req: CreateInstanceRequest) -> Result<InstanceConfig, String> {
         let instance_dir = Self::get_instance_dir(&req.name);
         if instance_dir.exists() {
@@ -84,6 +106,8 @@ impl InstanceManager {
         let config = InstanceConfig {
             name: req.name.clone(),
             version: req.version,
+            mod_loader: req.mod_loader,
+            loader_version: req.loader_version,
             created_at: Utc::now().to_rfc3339(),
             last_played: None,
             total_time_played_seconds: 0,
@@ -141,6 +165,8 @@ impl InstanceManager {
                     list.push(InstanceSummary {
                         name: cfg.name,
                         version: cfg.version,
+                        mod_loader: cfg.mod_loader,
+                        loader_version: cfg.loader_version,
                         last_played: cfg.last_played,
                         total_time_played_seconds: cfg.total_time_played_seconds,
                         is_running: false,

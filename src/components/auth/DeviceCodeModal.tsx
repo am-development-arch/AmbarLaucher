@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { X, ExternalLink, Copy, Check, Loader2, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { iconClass, iconProps } from '../../lib/icons';
+import { fadeIn, fadeInUp } from '../../lib/motion';
 
 interface DeviceCodeModalProps {
   onClose: () => void;
@@ -54,109 +57,119 @@ export const DeviceCodeModal: React.FC<DeviceCodeModalProps> = ({ onClose }) => 
   const seconds = timeLeft % 60;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in">
-      <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 shadow-2xl relative">
-        <button
-          onClick={() => {
-            resetAuthError();
-            onClose();
-          }}
-          className="absolute top-4 right-4 p-2 rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] transition"
+    <AnimatePresence>
+      <motion.div
+        className="overlay-backdrop"
+        variants={fadeIn}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+      >
+        <motion.div
+          className="modal-panel w-full max-w-md rounded-3xl p-6"
+          variants={fadeInUp}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
         >
-          <X className="w-5 h-5" />
-        </button>
+          <button
+            onClick={() => {
+              resetAuthError();
+              onClose();
+            }}
+            className="absolute top-4 right-4 p-2 rounded-xl text-content-muted hover:bg-surface-hover hover:text-content-primary transition-colors duration-fast"
+          >
+            <X {...iconProps('md')} className={iconClass('md')} />
+          </button>
 
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold text-[var(--text-primary)]">Iniciar sesión con Microsoft</h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Escanea el código QR o visita la URL e ingresa el código en pantalla
-          </p>
-        </div>
-
-        {error ? (
-          <div className="p-4 mb-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-start gap-3 text-sm">
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold">Error de Autenticación</p>
-              <p className="text-xs mt-1 opacity-90">{error}</p>
-            </div>
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold text-content-primary">Iniciar sesión con Microsoft</h2>
+            <p className="text-xs text-content-secondary mt-1">
+              Escanea el código QR o visita la URL e ingresa el código en pantalla
+            </p>
           </div>
-        ) : null}
 
-        {deviceCode ? (
-          <div className="space-y-6">
-            {/* QR Code Container */}
-            <div className="flex justify-center p-4 bg-white rounded-2xl border border-[var(--border-color)] shadow-inner w-48 h-48 mx-auto">
-              <QRCodeSVG
-                value={deviceCode.verification_uri}
-                size={160}
-                bgColor="#FFFFFF"
-                fgColor="#0F0F0F"
-                level="M"
-              />
-            </div>
-
-            {/* Code Box */}
-            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-between">
+          {error ? (
+            <div className="p-4 mb-4 rounded-2xl bg-game-danger/10 border border-game-danger/20 text-game-danger flex items-start gap-3 text-sm">
+              <AlertCircle {...iconProps('md')} className={`${iconClass('md')} shrink-0 mt-0.5`} />
               <div>
-                <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider block">
-                  Código de vinculación
-                </span>
-                <span className="text-2xl font-mono font-extrabold text-ambar-500 tracking-widest">
-                  {deviceCode.user_code}
-                </span>
+                <p className="font-semibold">Error de autenticación</p>
+                <p className="text-xs mt-1 opacity-90">{error}</p>
               </div>
-              <button
-                onClick={handleCopyCode}
-                className="px-3 py-2 rounded-xl bg-ambar-500 text-black font-semibold text-xs flex items-center gap-1.5 hover:bg-amber-400 transition"
-              >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? 'Copiado' : 'Copiar'}</span>
+            </div>
+          ) : null}
+
+          {deviceCode ? (
+            <div className="space-y-5">
+              <div className="flex justify-center p-4 bg-white rounded-2xl border border-border-subtle shadow-inner w-48 h-48 mx-auto">
+                <QRCodeSVG
+                  value={deviceCode.verification_uri}
+                  size={160}
+                  bgColor="#FFFFFF"
+                  fgColor="#0F0F0F"
+                  level="M"
+                />
+              </div>
+
+              <div className="p-4 rounded-2xl bg-surface-elevated border border-border-subtle flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] text-content-muted uppercase tracking-wider block">
+                    Código de vinculación
+                  </span>
+                  <span className="text-2xl font-mono font-extrabold text-primary tracking-widest">
+                    {deviceCode.user_code}
+                  </span>
+                </div>
+                <button onClick={handleCopyCode} className="btn-primary text-xs px-3 py-2 shrink-0">
+                  {copied ? (
+                    <Check {...iconProps('sm')} className={iconClass('sm')} />
+                  ) : (
+                    <Copy {...iconProps('sm')} className={iconClass('sm')} />
+                  )}
+                  <span>{copied ? 'Copiado' : 'Copiar'}</span>
+                </button>
+              </div>
+
+              <button onClick={handleCopyAndOpenBrowser} className="btn-primary w-full py-3 shadow-glow">
+                <ExternalLink {...iconProps('sm')} className={iconClass('sm')} />
+                <span>Abrir navegador para iniciar sesión</span>
               </button>
-            </div>
 
-            {/* Direct URL Button */}
-            <button
-              onClick={handleCopyAndOpenBrowser}
-              className="w-full py-3 bg-ambar-500 hover:bg-amber-400 text-black font-extrabold rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-md"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Abrir Navegador para Iniciar Sesión</span>
-            </button>
+              <button
+                onClick={async () => {
+                  if (deviceCode) {
+                    await navigator.clipboard.writeText(deviceCode.user_code);
+                    setCopied(true);
+                    await openUrl(
+                      'https://login.live.com/logout.srf?ru=' +
+                        encodeURIComponent(deviceCode.verification_uri)
+                    );
+                    setTimeout(() => setCopied(false), 3000);
+                  }
+                }}
+                className="btn-ghost w-full py-2.5 text-xs border border-border-subtle"
+              >
+                Usar otra cuenta de Microsoft
+              </button>
 
-            {/* Use different account */}
-            <button
-              onClick={async () => {
-                if (deviceCode) {
-                  await navigator.clipboard.writeText(deviceCode.user_code);
-                  setCopied(true);
-                  await openUrl('https://login.live.com/logout.srf?ru=' + encodeURIComponent(deviceCode.verification_uri));
-                  setTimeout(() => setCopied(false), 3000);
-                }
-              }}
-              className="w-full py-2.5 bg-[var(--bg-muted)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition"
-            >
-              <span>Usar otra cuenta de Microsoft</span>
-            </button>
-
-            {/* Status and Countdown */}
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--border-color)]">
-              <div className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-ambar-500" />
-                <span>Esperando aprobación...</span>
+              <div className="flex items-center justify-between text-xs text-content-secondary pt-2 border-t border-border-subtle">
+                <div className="flex items-center gap-2">
+                  <Loader2 {...iconProps('sm')} className={`${iconClass('sm')} animate-spin text-primary`} />
+                  <span>Esperando aprobación...</span>
+                </div>
+                <span className="font-mono text-primary">
+                  {minutes}:{seconds < 10 ? `0${seconds}` : seconds}
+                </span>
               </div>
-              <span className="font-mono">
-                {minutes}:{seconds < 10 ? `0${seconds}` : seconds}
-              </span>
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="w-10 h-10 animate-spin text-ambar-500 mb-4" />
-            <p className="text-sm text-[var(--text-secondary)]">Generando código de autenticación...</p>
-          </div>
-        )}
-      </div>
-    </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader2 {...iconProps('lg')} className={`${iconClass('lg')} animate-spin text-primary mb-4`} />
+              <p className="text-sm text-content-secondary">Generando código de autenticación...</p>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 };

@@ -4,6 +4,7 @@ pub mod auth;
 pub mod download;
 pub mod instance;
 pub mod launch;
+pub mod modrinth;
 
 use utils::logger::init_logging;
 use settings::{get_settings, save_settings_command, clear_cache};
@@ -39,17 +40,32 @@ pub fn run() {
             auth::auth_set_active_account,
             auth::auth_get_active_account,
             download::get_version_manifest,
+            download::get_fabric_game_versions,
+            download::get_fabric_versions,
+            download::get_forge_versions,
+            download::get_neoforge_versions,
             download::download_version,
             instance::create_instance,
             instance::list_instances,
+            instance::get_instance_config,
+            instance::update_instance_config,
+            instance::open_instance_folder,
             instance::rename_instance,
             instance::duplicate_instance,
             instance::delete_instance,
+            instance::content::get_instance_content,
+            instance::content::toggle_instance_content,
+            instance::content::delete_instance_content,
             launch::launch_instance,
             launch::stop_instance,
             utils::window::window_minimize,
             utils::window::window_toggle_maximize,
             utils::window::window_close,
+            modrinth::modrinth_search,
+            modrinth::modrinth_get_project,
+            modrinth::modrinth_get_versions,
+            modrinth::modrinth_install_version,
+            modrinth::get_instance_worlds,
         ])
         .run(tauri::generate_context!())
         .expect("Error al iniciar el runtime de Tauri");

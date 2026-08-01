@@ -1,13 +1,28 @@
 import React from 'react';
-import { Layers, Terminal, Settings as SettingsIcon, User } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Layers, Settings as SettingsIcon, User, Compass, Sparkles, LucideIcon } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
+import { iconClass, iconProps } from '../../lib/icons';
+import { hoverScale } from '../../lib/motion';
 
 interface SidebarProps {
-  activeTab: 'instances' | 'console' | 'settings';
-  setActiveTab: (tab: 'instances' | 'console' | 'settings') => void;
+  activeTab: 'instances' | 'console' | 'settings' | 'discover';
+  setActiveTab: (tab: 'instances' | 'console' | 'settings' | 'discover') => void;
   activeAccountName?: string;
   onOpenAuth: () => void;
 }
+
+interface NavItemData {
+  id: 'instances' | 'console' | 'discover' | 'settings';
+  label: string;
+  icon: LucideIcon;
+}
+
+const NAV_ITEMS: NavItemData[] = [
+  { id: 'instances', label: 'Instancias', icon: Layers },
+  { id: 'discover', label: 'Descubrir', icon: Compass },
+  { id: 'settings', label: 'Ajustes', icon: SettingsIcon },
+];
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
@@ -16,77 +31,91 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenAuth,
 }) => {
   return (
-    <aside className="w-64 h-full bg-[#161412] border-r border-[#26211c] flex flex-col justify-between p-4 select-none">
-      <div>
-        {/* Brand Header with Logo */}
-        <div className="flex items-center gap-3 px-2 py-4 mb-6 border-b border-[#26211c]">
-          <img src={logoImg} alt="Ámbar Logo" className="w-10 h-10 object-contain drop-shadow-md" />
-          <div>
-            <h1 className="font-extrabold text-xl tracking-tight text-amber-400 leading-none">
-              Ámbar
-            </h1>
-            <p className="text-[11px] text-[#8c8375] font-medium tracking-wide mt-1">
-              Utility Launcher
-            </p>
-          </div>
-        </div>
+    <aside className="w-20 h-full bg-surface border-r border-border-subtle flex flex-col justify-between items-center py-4 px-3 select-none shrink-0 relative z-20">
+      {/* Top Logo with Glow & Floating Animation */}
+      <div className="flex flex-col items-center gap-6 w-full">
+        <motion.div
+          className="relative flex items-center justify-center cursor-pointer group"
+          animate={{ y: [0, -3, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          title="Ámbar Launcher v1.0"
+        >
+          <div className="absolute inset-0 bg-primary/20 rounded-full blur-md animate-pulse" />
+          <img
+            src={logoImg}
+            alt="Ambar"
+            className="w-10 h-10 object-contain drop-shadow-glow relative z-10 group-hover:scale-110 transition-transform duration-fast"
+          />
+        </motion.div>
 
-        {/* Main Navigation */}
-        <nav className="space-y-1.5">
-          <button
-            onClick={() => setActiveTab('instances')}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 text-left ${
-              activeTab === 'instances'
-                ? 'bg-[#28221a] text-white border-l-4 border-amber-400 shadow-md'
-                : 'text-[#9c9285] hover:bg-[#1f1c18] hover:text-white'
-            }`}
-          >
-            <Layers className={`w-5 h-5 ${activeTab === 'instances' ? 'text-amber-400' : 'text-[#8c8375]'}`} />
-            <span>Instancias</span>
-          </button>
+        {/* Icon-Only Square Navigation Buttons */}
+        <nav className="flex flex-col items-center gap-3 w-full relative">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
 
-          <button
-            onClick={() => setActiveTab('console')}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 text-left ${
-              activeTab === 'console'
-                ? 'bg-[#28221a] text-white border-l-4 border-amber-400 shadow-md'
-                : 'text-[#9c9285] hover:bg-[#1f1c18] hover:text-white'
-            }`}
-          >
-            <Terminal className={`w-5 h-5 ${activeTab === 'console' ? 'text-amber-400' : 'text-[#8c8375]'}`} />
-            <span>Consola en vivo</span>
-          </button>
+            return (
+              <div key={item.id} className="relative group flex items-center justify-center w-full">
+                <button
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-fast relative z-10 ${
+                    isActive
+                      ? 'text-primary shadow-glow'
+                      : 'text-content-muted hover:text-content-primary hover:bg-surface-hover/80'
+                  }`}
+                  title={item.label}
+                >
+                  {/* Active Sliding Background Pill */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="sidebarActivePillIcon"
+                      className="absolute inset-0 bg-primary-subtle border border-primary-muted rounded-2xl z-0 shadow-card"
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    />
+                  )}
 
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 text-left ${
-              activeTab === 'settings'
-                ? 'bg-[#28221a] text-white border-l-4 border-amber-400 shadow-md'
-                : 'text-[#9c9285] hover:bg-[#1f1c18] hover:text-white'
-            }`}
-          >
-            <SettingsIcon className={`w-5 h-5 ${activeTab === 'settings' ? 'text-amber-400' : 'text-[#8c8375]'}`} />
-            <span>Ajustes</span>
-          </button>
+                  {/* Icon */}
+                  <Icon
+                    {...iconProps('md')}
+                    className={`${iconClass('md')} relative z-10 transition-transform duration-fast group-hover:scale-110 ${
+                      isActive ? 'text-primary' : 'text-content-muted group-hover:text-content-primary'
+                    }`}
+                  />
+                </button>
+
+                {/* Aesthetic Floating Tooltip */}
+                <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border-subtle shadow-card text-xs font-bold text-content-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-fast pointer-events-none z-50 flex items-center gap-1.5">
+                  <span>{item.label}</span>
+                  {isActive && <Sparkles className="w-3 h-3 text-primary animate-pulse" />}
+                </div>
+              </div>
+            );
+          })}
         </nav>
       </div>
 
-      {/* User Account Button */}
-      <div className="pt-4 border-t border-[#26211c]">
-        <button
+      {/* Bottom Compact Account Button */}
+      <div className="w-full flex flex-col items-center pt-3 border-t border-border-subtle relative group">
+        <motion.button
           onClick={onOpenAuth}
-          className="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#1c1916] hover:bg-[#24201c] border border-[#2b2620] transition-all text-left group"
+          className="w-12 h-12 rounded-2xl bg-surface-elevated hover:bg-surface-hover border border-border-subtle hover:border-primary/40 transition-all duration-fast flex items-center justify-center relative shadow-card group"
+          variants={hoverScale}
+          initial="rest"
+          whileHover="hover"
+          whileTap="tap"
+          title={activeAccountName ? `Cuenta: ${activeAccountName}` : 'Iniciar sesión'}
         >
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0">
-            <User className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-xl bg-primary-subtle border border-primary-muted text-primary flex items-center justify-center shrink-0">
+            <User {...iconProps('sm')} className={iconClass('sm')} />
           </div>
-          <div className="truncate">
-            <p className="text-[10px] uppercase font-bold tracking-wider text-[#8c8375]">Cuenta Activa</p>
-            <p className="text-xs font-extrabold truncate text-white group-hover:text-amber-400 transition">
-              {activeAccountName || 'Iniciar sesión'}
-            </p>
-          </div>
-        </button>
+          <span className="w-2.5 h-2.5 rounded-full bg-game-success border-2 border-surface absolute -top-0.5 -right-0.5 animate-pulse" />
+        </motion.button>
+
+        {/* Account Tooltip */}
+        <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border-subtle shadow-card text-xs font-bold text-content-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-fast pointer-events-none z-50">
+          <p className="text-[9px] uppercase font-bold text-content-muted tracking-wider">Cuenta Activa</p>
+          <p className="text-xs font-bold text-primary">{activeAccountName || 'Iniciar sesión'}</p>
+        </div>
       </div>
     </aside>
   );

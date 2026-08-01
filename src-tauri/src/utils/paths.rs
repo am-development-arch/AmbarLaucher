@@ -30,32 +30,7 @@ pub fn get_java_dir() -> PathBuf {
     dir
 }
 
-/// Devuelve el directorio de versiones descargadas: %APPDATA%/AmbarLauncher/versions
-pub fn get_versions_dir() -> PathBuf {
-    let dir = get_app_dir().join("versions");
-    if !dir.exists() {
-        let _ = fs::create_dir_all(&dir);
-    }
-    dir
-}
 
-/// Devuelve el directorio de librerías descargadas: %APPDATA%/AmbarLauncher/libraries
-pub fn get_libraries_dir() -> PathBuf {
-    let dir = get_app_dir().join("libraries");
-    if !dir.exists() {
-        let _ = fs::create_dir_all(&dir);
-    }
-    dir
-}
-
-/// Devuelve el directorio de assets: %APPDATA%/AmbarLauncher/assets
-pub fn get_assets_dir() -> PathBuf {
-    let dir = get_app_dir().join("assets");
-    if !dir.exists() {
-        let _ = fs::create_dir_all(&dir);
-    }
-    dir
-}
 
 /// Devuelve el directorio de instancias: %APPDATA%/AmbarLauncher/instances
 pub fn get_instances_dir() -> PathBuf {
