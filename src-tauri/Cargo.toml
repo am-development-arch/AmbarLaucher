@@ -1,7 +1,7 @@
 [package]
 name = "ambar-launcher"
-version = "1.0.0"
-description = "Ambar Launcher v1.0 - Modern Minecraft Vanilla Launcher"
+version = "2.0.0"
+description = "Ambar Launcher v2.0 - Modern Minecraft Vanilla Launcher"
 authors = ["Ambar Team"]
 edition = "2021"
 
