@@ -8,7 +8,7 @@ use tokio::time::{sleep, Duration};
 use sha1::{Sha1, Digest};
 use hex;
 use tauri::Emitter;
-use crate::utils::paths::{get_versions_dir, get_libraries_dir, get_assets_dir};
+use crate::instance::manager::InstanceManager;
 use crate::download::natives::extract_win_natives;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -144,13 +144,19 @@ pub async fn download_file_with_retry(
     app_handle: Option<&tauri::AppHandle>,
 ) -> Result<(), String> {
     if target_path.exists() {
-        if let Some(sha1) = expected_sha1 {
-            if validate_sha1(target_path, sha1) {
-                tracing::debug!("Archivo ya descargado y SHA1 válido: {:?}", target_path);
-                return Ok(());
+        if let Ok(meta) = fs::metadata(target_path) {
+            if meta.len() > 0 {
+                if let Some(sha1) = expected_sha1 {
+                    if validate_sha1(target_path, sha1) {
+                        tracing::debug!("Archivo ya descargado y SHA1 válido: {:?}", target_path);
+                        return Ok(());
+                    }
+                } else {
+                    return Ok(());
+                }
+            } else {
+                let _ = fs::remove_file(target_path);
             }
-        } else {
-            return Ok(());
         }
     }
 
@@ -282,12 +288,13 @@ pub async fn download_minecraft_version(
     version_json_url: &str,
     max_concurrent: usize,
     app_handle: Option<&tauri::AppHandle>,
+    instance_name: &str,
 ) -> Result<(), String> {
     tracing::info!("Iniciando descarga completa de Minecraft {}", version_id);
     emit_download_log(app_handle, &format!("Iniciando descarga completa de Minecraft {}...", version_id));
 
     // 1. Descargar version.json -> versions/<id>/<id>.json
-    let version_dir = get_versions_dir().join(version_id);
+    let version_dir = InstanceManager::get_instance_versions_dir(instance_name).join(version_id);
     let version_json_path = version_dir.join(format!("{}.json", version_id));
     
     emit_download_log(app_handle, &format!("Obteniendo manifiesto de versión {}.json", version_id));
@@ -331,7 +338,9 @@ pub async fn download_minecraft_version(
 
     // 3. Descargar Libraries y extraer Natives
     let natives_dir = version_dir.join("natives");
-    let lib_base_dir = get_libraries_dir();
+    let lib_base_dir = InstanceManager::get_instance_libraries_dir(instance_name);
+
+    let mut lib_handles = Vec::new();
 
     for lib in &version_details.libraries {
         if !is_library_allowed_on_windows(lib.rules.as_deref()) {
@@ -358,7 +367,7 @@ pub async fn download_minecraft_version(
                 let app_c = app_handle.cloned();
                 let ver_c = version_id.to_string();
 
-                tokio::spawn(async move {
+                lib_handles.push(tokio::spawn(async move {
                     let _ = download_file_with_retry(
                         &client_c,
                         &url_c,
@@ -369,7 +378,7 @@ pub async fn download_minecraft_version(
                         app_c.as_ref(),
                     ).await;
                     drop(permit);
-                });
+                }));
             }
 
             // Natives para Windows
@@ -401,8 +410,12 @@ pub async fn download_minecraft_version(
         }
     }
 
+    for handle in lib_handles {
+        let _ = handle.await;
+    }
+
     // 4. Descargar Assets (index + objects)
-    let assets_dir = get_assets_dir();
+    let assets_dir = InstanceManager::get_instance_assets_dir(instance_name);
     let index_dir = assets_dir.join("indexes");
     let index_file_path = index_dir.join(format!("{}.json", version_details.asset_index.id));
 
@@ -424,6 +437,7 @@ pub async fn download_minecraft_version(
         .map_err(|e| format!("Error deserializando asset index: {}", e))?;
 
     let objects_dir = assets_dir.join("objects");
+    let mut handles = Vec::new();
 
     for (_name, obj) in asset_index.objects {
         if obj.hash.len() < 2 {
@@ -439,7 +453,7 @@ pub async fn download_minecraft_version(
         let app_c = app_handle.cloned();
         let ver_c = version_id.to_string();
 
-        tokio::spawn(async move {
+        handles.push(tokio::spawn(async move {
             let _ = download_file_with_retry(
                 &client_c,
                 &obj_url,
@@ -450,10 +464,20 @@ pub async fn download_minecraft_version(
                 app_c.as_ref(),
             ).await;
             drop(permit);
-        });
+        }));
+    }
+
+    // Await todas las tareas asíncronas de objetos antes de dar por terminada la descarga
+    for handle in handles {
+        let _ = handle.await;
     }
 
     tracing::info!("Descarga completa finalizada para Minecraft {}", version_id);
     emit_download_log(app_handle, &format!("¡Descarga de Minecraft {} completada con éxito!", version_id));
+
+    if let Some(app) = app_handle {
+        let _ = app.emit("ambar:download:complete", version_id);
+    }
+
     Ok(())
 }

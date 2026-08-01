@@ -1,6 +1,9 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { UserCheck, Trash2, Plus, Check } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
+import { iconClass, iconProps } from '../../lib/icons';
+import { fadeInUp } from '../../lib/motion';
 
 interface AccountSelectorProps {
   onAddNewAccount: () => void;
@@ -14,12 +17,18 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
   const { accounts, activeAccount, setActiveAccount, removeAccount } = useAuthStore();
 
   return (
-    <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl shadow-xl w-72 space-y-3">
-      <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-        <h4 className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+    <motion.div
+      className="p-4 bg-surface border border-border-subtle rounded-2xl shadow-elevated w-72 space-y-3"
+      variants={fadeInUp}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+    >
+      <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+        <h4 className="text-xs font-bold text-content-muted uppercase tracking-wider">
           Cuentas Microsoft
         </h4>
-        <span className="text-[10px] bg-ambar-500/10 text-ambar-500 font-semibold px-2 py-0.5 rounded-full">
+        <span className="text-[10px] bg-primary-subtle text-primary font-semibold px-2 py-0.5 rounded-full border border-primary/20">
           {accounts.length} vinculadas
         </span>
       </div>
@@ -34,36 +43,34 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
                 setActiveAccount(acc.uuid);
                 onClose();
               }}
-              className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition border ${
+              className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors duration-fast border ${
                 isActive
-                  ? 'bg-ambar-500/10 border-ambar-500/40 text-[var(--text-primary)]'
-                  : 'bg-[var(--bg-card)] border-transparent hover:bg-[var(--bg-muted)] text-[var(--text-secondary)]'
+                  ? 'bg-primary-subtle border-primary/40 text-content-primary'
+                  : 'bg-surface-elevated border-transparent hover:bg-surface-hover text-content-secondary'
               }`}
             >
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-ambar-500 flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-primary-muted text-primary flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
                   {acc.skin_url ? (
-                    <img src={acc.skin_url} alt={acc.username} className="w-full h-full rounded-lg object-cover" />
+                    <img src={acc.skin_url} alt={acc.username} className="w-full h-full object-cover" />
                   ) : (
-                    <UserCheck className="w-4 h-4" />
+                    <UserCheck {...iconProps('sm')} className={iconClass('sm')} />
                   )}
                 </div>
-                <span className="text-xs font-semibold truncate text-[var(--text-primary)]">
-                  {acc.username}
-                </span>
+                <span className="text-xs font-semibold truncate text-content-primary">{acc.username}</span>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                {isActive && <Check className="w-4 h-4 text-ambar-500" />}
+                {isActive && <Check {...iconProps('sm')} className={`${iconClass('sm')} text-primary`} />}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     removeAccount(acc.uuid);
                   }}
-                  className="p-1 hover:text-red-500 text-[var(--text-secondary)] transition rounded-md"
+                  className="p-1 hover:text-game-danger text-content-muted transition-colors duration-fast rounded-md"
                   title="Eliminar cuenta"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 {...iconProps('xs')} className={iconClass('xs')} />
                 </button>
               </div>
             </div>
@@ -76,11 +83,11 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
           onClose();
           onAddNewAccount();
         }}
-        className="w-full py-2 bg-ambar-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition"
+        className="btn-primary w-full text-xs py-2"
       >
-        <Plus className="w-4 h-4" />
+        <Plus {...iconProps('sm')} className={iconClass('sm')} />
         <span>Vincular nueva cuenta</span>
       </button>
-    </div>
+    </motion.div>
   );
 };

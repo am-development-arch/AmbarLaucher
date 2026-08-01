@@ -4,39 +4,172 @@
 
 @layer base {
   :root {
-    --bg-main: #121110;
-    --bg-surface: #181614;
-    --bg-card: #1f1c19;
-    --bg-muted: #292521;
-    --border-color: #2f2a24;
-    --text-primary: #FFFFFF;
-    --text-secondary: #9c9285;
-    --accent-ambar: #FFBF00;
+    /* ── Amber scale (50 → 950) ── */
+    --amber-50: #fffbeb;
+    --amber-100: #fef3c7;
+    --amber-200: #fde68a;
+    --amber-300: #fcd34d;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --amber-600: #d97706;
+    --amber-700: #b45309;
+    --amber-800: #92400e;
+    --amber-900: #78350f;
+    --amber-950: #451a03;
+
+    /* ── Background depth ── */
+    --color-bg-base: #0f0f0f;
+    --color-bg-surface: #1a1a1a;
+    --color-bg-elevated: #262626;
+    --color-bg-muted: #2e2e2e;
+    --color-bg-overlay: #333333;
+    --color-bg-surface-hover: #222222;
+
+    /* ── Semantic brand ── */
+    --color-primary: var(--amber-500);
+    --color-primary-hover: var(--amber-400);
+    --color-primary-active: var(--amber-600);
+    --color-primary-muted: color-mix(in srgb, var(--amber-500) 15%, transparent);
+    --color-primary-subtle: color-mix(in srgb, var(--amber-500) 8%, transparent);
+    --color-primary-foreground: #0f0f0f;
+
+    /* ── Borders ── */
+    --color-border-subtle: #2a2a2a;
+    --color-border-default: #333333;
+    --color-border-strong: #404040;
+
+    /* ── Text ── */
+    --color-text-primary: #f5f5f5;
+    --color-text-secondary: #a3a3a3;
+    --color-text-muted: #737373;
+    --color-text-disabled: #525252;
+
+    /* ── Status ── */
+    --color-success: #22c55e;
+    --color-danger: #ef4444;
+    --color-warning: var(--amber-500);
+
+    /* ── Shadows ── */
+    --shadow-card: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px var(--color-border-subtle);
+    --shadow-elevated: 0 4px 16px rgb(0 0 0 / 0.45), 0 0 0 1px var(--color-border-subtle);
+    --shadow-glow: 0 0 20px color-mix(in srgb, var(--amber-500) 25%, transparent);
+
+    /* Legacy aliases (keep until all components migrate) */
+    --bg-main: var(--color-bg-base);
+    --bg-surface: var(--color-bg-surface);
+    --bg-card: var(--color-bg-elevated);
+    --bg-muted: var(--color-bg-muted);
+    --border-color: var(--color-border-default);
+    --text-primary: var(--color-text-primary);
+    --text-secondary: var(--color-text-secondary);
+    --accent-ambar: var(--color-primary);
   }
 
-  [data-theme="dark"] {
-    --bg-main: #121110;
-    --bg-surface: #181614;
-    --bg-card: #1f1c19;
-    --bg-muted: #292521;
-    --border-color: #2f2a24;
-    --text-primary: #FFFFFF;
-    --text-secondary: #9c9285;
-    --accent-ambar: #FFBF00;
+  [data-theme='dark'] {
+    /* Same dark palette — hook for future light theme */
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border-default);
   }
 
   body {
-    background-color: var(--bg-main);
-    color: var(--text-primary);
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     user-select: none;
     overflow: hidden;
     margin: 0;
     padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Custom scrollbars */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5
+      text-sm font-semibold text-primary-foreground
+      transition-colors duration-fast ease-smooth
+      hover:bg-primary-hover active:bg-primary-active
+      disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2
+      text-sm font-medium text-content-secondary
+      transition-colors duration-fast ease-smooth
+      hover:bg-surface-hover hover:text-content-primary;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border-subtle bg-surface-elevated shadow-card;
+  }
+
+  .card-interactive {
+    @apply card transition-all duration-base ease-smooth
+      hover:border-border hover:bg-surface-hover hover:shadow-elevated;
+  }
+
+  .nav-item {
+    @apply w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold
+      text-left transition-all duration-fast ease-smooth
+      text-content-secondary hover:bg-surface-hover hover:text-content-primary;
+  }
+
+  .nav-item-active {
+    @apply nav-item bg-primary-subtle text-content-primary
+      border-l-[3px] border-l-primary shadow-card;
+  }
+
+  .input-base {
+    @apply w-full rounded-xl border border-border bg-surface-elevated px-3 py-2.5
+      text-sm text-content-primary placeholder:text-content-muted
+      transition-colors duration-fast ease-smooth
+      focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary-muted;
+  }
+
+  .page-header {
+    @apply flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4;
+  }
+
+  .overlay-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4;
+  }
+
+  .modal-panel {
+    @apply bg-surface border border-border-subtle shadow-elevated relative;
+  }
+
+  .progress-track {
+    @apply w-full h-1.5 rounded-full bg-surface-muted overflow-hidden;
+  }
+
+  .progress-fill {
+    @apply h-full rounded-full bg-primary transition-all duration-base ease-smooth;
+  }
+
+  .badge-version {
+    @apply inline-block px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md
+      bg-primary-subtle text-primary border border-primary-muted;
+  }
+
+  .pill-toggle {
+    @apply flex gap-1 bg-surface-base p-1 rounded-xl border border-border-subtle;
+  }
+
+  .pill-toggle-active {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .pill-toggle-inactive {
+    @apply text-content-muted hover:text-content-primary;
+  }
+}
+
+/* Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -47,10 +180,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2f2a24;
+  background: var(--color-border-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FFBF00;
+  background: var(--color-primary);
 }

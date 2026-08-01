@@ -8,3 +8,11 @@ export interface GameLogEntry {
   message: string;
   timestamp: string;
 }
+
+export interface ContentItem {
+  name: string;
+  path: string;
+  item_type: string;
+  enabled: boolean;
+  size_bytes: number;
+}
