@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { X, ArrowRight, ArrowLeft, Check, Folder, Cpu, Sparkles, Flame, Zap } from 'lucide-react';
 import { iconClass, iconProps } from '../../lib/icons';
-import { fadeIn, fadeInUp } from '../../lib/motion';
+import { fadeInUp } from '../../lib/motion';
 import { useDownloadStore } from '../../stores/useDownloadStore';
 import { useInstanceStore } from '../../stores/useInstanceStore';
 import { invokeCommand } from '../../hooks/useTauriCommand';
@@ -13,6 +14,7 @@ interface CreateInstanceWizardProps {
 }
 
 export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onClose }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState('');
   const [modLoader, setModLoader] = useState<'vanilla' | 'fabric' | 'forge' | 'neoforge'>('vanilla');
@@ -49,65 +51,61 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
 
   // Cargar Fabric supported games
   useEffect(() => {
-    if (modLoader === 'fabric') {
-      invokeCommand<FabricGameVersion[]>('get_fabric_game_versions')
-        .then((list) => {
-          const supported = new Set(list.map((item) => item.version));
-          setFabricSupportedGames(supported);
-          if (manifest && manifest.versions.length > 0) {
-            const firstValid = manifest.versions.find((v) => supported.has(v.id));
-            if (firstValid && !supported.has(selectedVersion)) {
-              setSelectedVersion(firstValid.id);
-            }
-          }
-        })
-        .catch((err) => console.error('Error obteniendo Fabric games:', err));
-    }
-  }, [modLoader, manifest, selectedVersion]);
+    invokeCommand<FabricGameVersion[]>('get_fabric_game_versions')
+      .then((data) => {
+        const gameSet = new Set(data.map((g) => g.version));
+        setFabricSupportedGames(gameSet);
+      })
+      .catch((err) => console.error('Error fetching Fabric games:', err));
+  }, []);
 
-  // Cargar Loader versions según el Loader activo y versión de Minecraft
+  // Cargar versiones específicas según modLoader seleccionado y versión de Minecraft
   useEffect(() => {
-    if (!selectedVersion) return;
-
-    if (modLoader === 'fabric') {
+    if (modLoader === 'fabric' && selectedVersion) {
       setIsLoadingLoader(true);
-      invokeCommand<FabricLoaderVersion[]>('get_fabric_versions', { gameVersion: selectedVersion })
-        .then((list) => {
-          setFabricVersions(list);
-          if (list.length > 0) {
-            const mostStable = list.find((item) => item.stable) || list[0];
-            setSelectedFabricVersion(mostStable.version);
+      invokeCommand<FabricLoaderVersion[]>('get_fabric_loader_versions', { gameVersion: selectedVersion })
+        .then((data) => {
+          setFabricVersions(data);
+          if (data.length > 0) {
+            const stable = data.find((v) => v.stable) || data[0];
+            setSelectedFabricVersion(stable.version);
           }
         })
-        .catch((err) => console.error(err))
+        .catch((err) => console.error('Error fetching Fabric versions:', err))
         .finally(() => setIsLoadingLoader(false));
-    } else if (modLoader === 'forge') {
+    } else if (modLoader === 'forge' && selectedVersion) {
       setIsLoadingLoader(true);
       invokeCommand<ForgeVersionEntry[]>('get_forge_versions', { gameVersion: selectedVersion })
-        .then((list) => {
-          setForgeVersions(list);
-          if (list.length > 0) {
-            const recommended = list.find((item) => item.is_recommended) || list[0];
-            setSelectedForgeVersion(recommended.version);
+        .then((data) => {
+          setForgeVersions(data);
+          if (data.length > 0) {
+            const rec = data.find((v) => v.is_recommended) || data[0];
+            setSelectedForgeVersion(rec.version);
           }
         })
-        .catch((err) => console.error(err))
+        .catch((err) => console.error('Error fetching Forge versions:', err))
         .finally(() => setIsLoadingLoader(false));
-    } else if (modLoader === 'neoforge') {
+    } else if (modLoader === 'neoforge' && selectedVersion) {
       setIsLoadingLoader(true);
       invokeCommand<NeoForgeVersionEntry[]>('get_neoforge_versions', { gameVersion: selectedVersion })
-        .then((list) => {
-          setNeoforgeVersions(list);
-          if (list.length > 0) {
-            setSelectedNeoforgeVersion(list[0].version);
+        .then((data) => {
+          setNeoforgeVersions(data);
+          if (data.length > 0) {
+            setSelectedNeoforgeVersion(data[0].version);
           }
         })
-        .catch((err) => console.error(err))
+        .catch((err) => console.error('Error fetching NeoForge versions:', err))
         .finally(() => setIsLoadingLoader(false));
     }
   }, [modLoader, selectedVersion]);
 
-  // Filtrar versiones de Minecraft mostradas en el Grid según el Mod Loader seleccionado
+  const defaultInstanceName = selectedVersion
+    ? `${selectedVersion} ${modLoader !== 'vanilla' ? modLoader.toUpperCase() : ''}`.trim()
+    : '1.20.1';
+  const finalInstanceName = name.trim() || defaultInstanceName;
+  const sanitizedFolderName = finalInstanceName.replace(/[^a-zA-Z0-9_\-]/g, '_');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   const versionsList = (manifest?.versions || []).filter((v) => {
     if (filterType === 'release' && v.type !== 'release') return false;
     if (filterType === 'snapshot' && v.type !== 'snapshot') return false;
@@ -117,7 +115,6 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
         return false;
       }
     } else if (modLoader === 'neoforge') {
-      // NeoForge soporta dinámicamente cualquier versión de MC >= 1.20.2 (incluyendo 1.21+, 26.x, etc.)
       const match = v.id.match(/^1\.(\d+)(?:\.(\d+))?$/);
       if (!match) return false;
       const major = parseInt(match[1], 10);
@@ -129,27 +126,20 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
     return true;
   });
 
-  const defaultInstanceName = `${selectedVersion}${modLoader !== 'vanilla' ? ` ${modLoader.charAt(0).toUpperCase() + modLoader.slice(1)}` : ''}`;
-  const finalName = name.trim() || defaultInstanceName;
-  const sanitizedFolderName = finalName.replace(/[^a-zA-Z0-9_-]/g, '_') || 'Instancia';
-
-  const getActiveLoaderVersion = () => {
-    if (modLoader === 'fabric') return selectedFabricVersion;
-    if (modLoader === 'forge') return selectedForgeVersion;
-    if (modLoader === 'neoforge') return selectedNeoforgeVersion;
-    return undefined;
-  };
-
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
   const handleCreate = async () => {
     setErrorMsg(null);
+
+    let loaderVer: string | undefined = undefined;
+    if (modLoader === 'fabric') loaderVer = selectedFabricVersion;
+    if (modLoader === 'forge') loaderVer = selectedForgeVersion;
+    if (modLoader === 'neoforge') loaderVer = selectedNeoforgeVersion;
+
     try {
       await instanceStoreCreate({
-        name: finalName,
+        name: finalInstanceName,
         version: selectedVersion,
-        mod_loader: modLoader !== 'vanilla' ? modLoader : undefined,
-        loader_version: getActiveLoaderVersion(),
+        mod_loader: modLoader === 'vanilla' ? undefined : modLoader,
+        loader_version: loaderVer,
         max_memory_mb: maxMemory,
         width,
         height,
@@ -159,23 +149,16 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
       useDownloadStore.getState().startDownloadVersion(
         selectedVersion,
         modLoader !== 'vanilla' ? modLoader : undefined,
-        getActiveLoaderVersion()
+        loaderVer
       );
       onClose();
-    } catch (err) {
-      console.error('Error al crear instancia:', err);
+    } catch (err: any) {
       setErrorMsg(String(err));
     }
   };
 
   return (
-    <motion.div
-      className="overlay-backdrop select-none"
-      variants={fadeIn}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-    >
+    <div className="overlay-backdrop">
       <motion.div
         className="modal-panel w-full max-w-xl rounded-3xl p-6 relative flex flex-col max-h-[90vh]"
         variants={fadeInUp}
@@ -185,9 +168,9 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
       >
         <div className="flex items-center justify-between border-b border-border-subtle pb-4 mb-5">
           <div>
-            <h2 className="text-xl font-bold text-content-primary">Crear nueva instancia</h2>
+            <h2 className="text-xl font-bold text-content-primary">{t('wizard.title')}</h2>
             <p className="text-xs text-content-muted font-medium mt-0.5">
-              Paso {step} de 3 · Configura tu instalación aislada de Minecraft
+              {t('wizard.subtitle', { step })}
             </p>
           </div>
           <button
@@ -204,7 +187,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
             <span className={`w-6 h-6 rounded-full border flex items-center justify-center font-mono ${step >= 1 ? 'bg-primary/20 border-primary text-primary' : 'border-border-default bg-surface-base'}`}>
               1
             </span>
-            <span>Nombre</span>
+            <span>{t('wizard.step_name')}</span>
           </div>
 
           <div className={`flex-1 h-0.5 mx-3 ${step >= 2 ? 'bg-primary' : 'bg-border-subtle'}`} />
@@ -213,7 +196,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
             <span className={`w-6 h-6 rounded-full border flex items-center justify-center font-mono ${step >= 2 ? 'bg-primary/20 border-primary text-primary' : 'border-border-default bg-surface-base'}`}>
               2
             </span>
-            <span>Versión</span>
+            <span>{t('wizard.step_version')}</span>
           </div>
 
           <div className={`flex-1 h-0.5 mx-3 ${step >= 3 ? 'bg-primary' : 'bg-border-subtle'}`} />
@@ -222,7 +205,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
             <span className={`w-6 h-6 rounded-full border flex items-center justify-center font-mono ${step >= 3 ? 'bg-primary/20 border-primary text-primary' : 'border-border-default bg-surface-base'}`}>
               3
             </span>
-            <span>Hardware</span>
+            <span>{t('wizard.step_hardware')}</span>
           </div>
         </div>
 
@@ -239,7 +222,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
             <div className="space-y-5">
               <div>
                 <label className="text-xs font-mono font-extrabold text-content-muted uppercase tracking-wider block mb-2">
-                  NOMBRE DE LA INSTANCIA
+                  {t('wizard.name_label')}
                 </label>
                 <input
                   type="text"
@@ -255,7 +238,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
               <div className="p-4 rounded-2xl bg-surface-base border border-border-subtle space-y-2">
                 <div className="flex items-center gap-2 text-xs text-content-muted font-semibold">
                   <Folder className="w-4 h-4 text-primary" />
-                  <span>Se creará una carpeta dedicada en:</span>
+                  <span>{t('wizard.folder_notice')}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-surface border border-border-subtle font-mono text-xs text-primary truncate">
                   C:\Users\Admin\Instances\<span className="font-extrabold">{sanitizedFolderName}</span>
@@ -566,7 +549,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
               onClick={() => setStep((step + 1) as 2 | 3)}
               className="btn-primary px-6 py-2.5 h-auto shadow-md"
             >
-              <span>Siguiente</span>
+              <span>{t('common.next')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
@@ -575,11 +558,11 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
               className="px-6 py-2.5 bg-game-success hover:bg-game-success/90 text-white font-extrabold rounded-xl text-xs flex items-center gap-2 shadow-card transition-colors"
             >
               <Check className="w-4 h-4" />
-              <span>Crear Instancia</span>
+              <span>{t('wizard.create_btn')}</span>
             </button>
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Play, Square, Loader2, MoreVertical, Copy, Trash2, Edit2, Download, Settings2 } from 'lucide-react';
 import { InstanceSummary, DownloadProgressEvent } from '../../types';
 import logoImg from '../../assets/logo.png';
@@ -37,6 +38,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
   isDownloading,
   activeDownload,
 }) => {
+  const { t } = useTranslation();
   const [showMenu, setShowMenu] = React.useState(false);
 
   const formatTimePlayed = (seconds: number) => {
@@ -48,17 +50,17 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
   };
 
   const formatDate = (isoStr: string | null) => {
-    if (!isoStr) return 'Nunca';
+    if (!isoStr) return t('instances.never');
     try {
       const date = new Date(isoStr);
-      return date.toLocaleDateString('es-ES', {
+      return date.toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
       });
     } catch {
-      return 'Fecha desconocida';
+      return t('instances.never');
     }
   };
 
@@ -113,7 +115,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
               className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-surface-hover flex items-center gap-2 text-content-primary transition-colors duration-fast"
             >
               <Edit2 {...iconProps('xs')} className={`${iconClass('xs')} text-primary`} />
-              <span>Renombrar</span>
+              <span>{t('common.rename')}</span>
             </button>
             <button
               onClick={() => {
@@ -123,7 +125,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
               className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-surface-hover flex items-center gap-2 text-content-primary transition-colors duration-fast"
             >
               <Settings2 {...iconProps('xs')} className={`${iconClass('xs')} text-content-muted`} />
-              <span>Ajustes</span>
+              <span>{t('sidebar.settings')}</span>
             </button>
             <button
               onClick={() => {
@@ -133,7 +135,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
               className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-surface-hover flex items-center gap-2 text-content-primary transition-colors duration-fast"
             >
               <Copy {...iconProps('xs')} className={`${iconClass('xs')} text-content-secondary`} />
-              <span>Duplicar</span>
+              <span>{t('common.duplicate')}</span>
             </button>
             <button
               onClick={() => {
@@ -143,7 +145,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
               className="w-full px-3 py-2 text-xs font-medium text-left hover:bg-game-danger/10 text-game-danger flex items-center gap-2 transition-colors duration-fast"
             >
               <Trash2 {...iconProps('xs')} className={iconClass('xs')} />
-              <span>Eliminar</span>
+              <span>{t('common.delete')}</span>
             </button>
           </div>
         )}
@@ -166,13 +168,13 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
 
       <div className="space-y-1.5 text-xs text-content-muted mb-5">
         <div className="flex items-center justify-between">
-          <span>Tiempo jugado</span>
+          <span>{t('instances.time_played')}</span>
           <span className="font-bold text-content-primary font-mono">
             {formatTimePlayed(instance.total_time_played_seconds)}
           </span>
         </div>
         <div className="flex items-center justify-between">
-          <span>Última vez</span>
+          <span>{t('instances.last_played')}</span>
           <span className="font-bold text-content-primary font-mono">{formatDate(instance.last_played)}</span>
         </div>
       </div>
@@ -182,7 +184,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
           <div className="flex items-center justify-between text-xs font-bold text-primary">
             <div className="flex items-center gap-1.5 truncate pr-2">
               <Download {...iconProps('xs')} className={`${iconClass('xs')} animate-bounce shrink-0`} />
-              <span className="truncate uppercase tracking-wide">Descargando</span>
+              <span className="truncate uppercase tracking-wide">{t('common.downloading')}</span>
             </div>
             <span className="font-mono shrink-0">{activeDownload.percentage.toFixed(0)}%</span>
           </div>
@@ -210,7 +212,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
           className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-game-danger hover:bg-game-danger/90 text-white shadow-card transition-colors duration-fast"
         >
           <Square {...iconProps('sm')} className={`${iconClass('sm')} fill-current animate-pulse`} />
-          <span>Detener juego</span>
+          <span>{t('common.stop')}</span>
         </button>
       ) : isCurrentCardLaunching ? (
         <button
@@ -218,7 +220,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
           className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-primary-muted text-primary border border-primary/40 cursor-wait"
         >
           <Loader2 {...iconProps('sm')} className={`${iconClass('sm')} animate-spin`} />
-          <span>Inicializando...</span>
+          <span>{t('common.launching')}</span>
         </button>
       ) : (
         <button
@@ -234,7 +236,7 @@ export const InstanceCard: React.FC<InstanceCardProps> = ({
           }`}
         >
           <Play {...iconProps('sm')} className={`${iconClass('sm')} fill-current`} />
-          <span>Jugar</span>
+          <span>{t('common.play')}</span>
         </button>
       )}
     </motion.div>

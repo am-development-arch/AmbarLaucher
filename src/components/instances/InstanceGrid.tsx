@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Plus, Search, AlertCircle, LogIn, Bell, HelpCircle } from 'lucide-react';
 import { InstanceCard } from './InstanceCard';
 import { CreateInstanceWizard } from './CreateInstanceWizard';
@@ -17,6 +18,7 @@ interface InstanceGridProps {
 }
 
 export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) => {
+  const { t } = useTranslation();
   const {
     instances,
     selectedInstance,
@@ -71,10 +73,10 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
       <div className="page-header">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-content-primary">
-            Instancias de Minecraft
+            {t('instances.title')}
           </h2>
           <p className="text-xs text-content-muted mt-0.5 font-medium">
-            Gestiona y lanza tus instalaciones.
+            {t('instances.subtitle')}
           </p>
         </div>
 
@@ -88,14 +90,14 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar instancia..."
+              placeholder={t('instances.search_placeholder')}
               className="input-base pl-9 w-48 text-xs"
             />
           </div>
 
           <button onClick={() => setShowWizard(true)} className="btn-primary text-xs shrink-0 shadow-glow">
             <Plus {...iconProps('sm')} className={iconClass('sm')} />
-            <span>Nueva instancia</span>
+            <span>{t('instances.create_instance')}</span>
           </button>
 
           <div className="flex items-center gap-1 pl-2 border-l border-border-subtle text-content-muted">
@@ -114,14 +116,14 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
           <div className="flex items-center gap-3">
             <AlertCircle {...iconProps('md')} className={`${iconClass('md')} shrink-0 text-primary`} />
             <div>
-              <p className="font-bold text-sm text-content-primary">No se pudo lanzar el juego</p>
+              <p className="font-bold text-sm text-content-primary">{t('instances.could_not_launch')}</p>
               <p className="text-xs text-content-secondary mt-0.5">{launchError}</p>
             </div>
           </div>
           {isAuthError && onOpenAuthModal && (
             <button onClick={onOpenAuthModal} className="btn-primary text-xs shrink-0">
               <LogIn {...iconProps('sm')} className={iconClass('sm')} />
-              <span>Iniciar sesión</span>
+              <span>{t('common.sign_in')}</span>
             </button>
           )}
         </div>
@@ -149,7 +151,7 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
                 setNewRenameValue(inst.name);
               }}
               onSettings={() => setSettingsInstance(inst)}
-              onDuplicate={() => duplicateInstance(inst.name, `${inst.name} (Copia)`)}
+              onDuplicate={() => duplicateInstance(inst.name, `${inst.name} (${t('common.copy')})`)}
               onDelete={() => deleteInstance(inst.name)}
               isGameRunning={isGameRunning}
               isLaunching={isLaunching && launchingInstanceName === inst.name}
@@ -168,7 +170,7 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
               <Plus {...iconProps('lg')} className={iconClass('lg')} />
             </div>
             <span className="font-bold text-sm text-content-primary group-hover:text-primary transition-colors duration-fast">
-              Crear instancia
+              {t('instances.create_instance')}
             </span>
           </div>
         </motion.div>
@@ -177,7 +179,7 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
       {renamingInstance && (
         <div className="overlay-backdrop">
           <div className="modal-panel w-full max-w-sm rounded-2xl p-5 space-y-4">
-            <h3 className="font-bold text-sm text-content-primary">Renombrar instancia</h3>
+            <h3 className="font-bold text-sm text-content-primary">{t('instances.rename_instance')}</h3>
             <input
               type="text"
               value={newRenameValue}
@@ -187,13 +189,13 @@ export const InstanceGrid: React.FC<InstanceGridProps> = ({ onOpenAuthModal }) =
             />
             <div className="flex justify-end gap-2">
               <button onClick={() => setRenamingInstance(null)} className="btn-ghost text-xs">
-                Cancelar
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => handleConfirmRename(renamingInstance)}
                 className="btn-primary text-xs"
               >
-                Guardar
+                {t('common.save')}
               </button>
             </div>
           </div>

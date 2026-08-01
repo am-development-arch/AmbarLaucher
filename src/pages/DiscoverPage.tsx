@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { 
   Search, Download, Box, Image as ImageIcon, Layers, FileJson, 
   X, AlertTriangle, Info, ChevronLeft, ChevronRight, Check, 
@@ -15,6 +16,7 @@ import { fadeIn, fadeInUp, staggerContainer, staggerItem } from '../lib/motion';
 const LIMIT = 20;
 
 export const DiscoverPage: React.FC = () => {
+  const { t } = useTranslation();
   const { instances, fetchInstances } = useInstanceStore();
 
   const [query, setQuery] = useState('');
@@ -353,12 +355,12 @@ export const DiscoverPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold tracking-tight text-content-primary">
-              Descubrir
+              {t('discover.title')}
             </h2>
             <Sparkles {...iconProps('sm')} className={`${iconClass('sm')} text-primary animate-pulse`} />
           </div>
           <p className="text-xs text-content-muted mt-0.5 font-medium">
-            Explora e instala Mods, Shaders, Recursos y Datapacks directamente desde Modrinth.
+            {t('discover.subtitle')}
           </p>
         </div>
 
@@ -366,7 +368,7 @@ export const DiscoverPage: React.FC = () => {
         {activeInstance && (
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border-subtle shadow-sm text-xs">
             <Cpu {...iconProps('xs')} className={`${iconClass('xs')} text-primary`} />
-            <span className="text-content-muted font-medium">Instancia:</span>
+            <span className="text-content-muted font-medium">{t('discover.target_instance')}:</span>
             <span className="font-bold text-content-primary">{activeInstance.name}</span>
             <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-primary-subtle text-primary border border-primary-muted uppercase">
               {activeInstance.version} {activeInstance.mod_loader ? `• ${activeInstance.mod_loader}` : '• Vanilla'}
@@ -381,7 +383,7 @@ export const DiscoverPage: React.FC = () => {
           {/* Target Instance Selector */}
           <div className="flex flex-col gap-1 w-full sm:w-60">
             <label className="text-[11px] font-bold text-content-muted uppercase tracking-wider flex items-center gap-1">
-              <span>Instancia Destino</span>
+              <span>{t('discover.target_instance')}</span>
             </label>
             <select
               value={selectedInstanceName}
@@ -393,20 +395,20 @@ export const DiscoverPage: React.FC = () => {
                   {inst.name} ({inst.version} {inst.mod_loader ? `- ${inst.mod_loader}` : '- Vanilla'})
                 </option>
               ))}
-              {instances.length === 0 && <option value="">Sin instancias creadas</option>}
+              {instances.length === 0 && <option value="">{t('discover.no_instances')}</option>}
             </select>
           </div>
 
           {/* Main Search Input */}
           <div className="flex flex-col gap-1 flex-1 min-w-[220px]">
             <label className="text-[11px] font-bold text-content-muted uppercase tracking-wider">
-              Buscar en Modrinth
+              {t('discover.search_label')}
             </label>
             <div className="relative flex items-center">
               <Search className="absolute left-3.5 w-4 h-4 text-content-muted pointer-events-none" />
               <input
                 type="text"
-                placeholder="Busca por nombre, categoría o creador..."
+                placeholder={t('discover.search_placeholder')}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSearchSubmit()}
@@ -431,19 +433,19 @@ export const DiscoverPage: React.FC = () => {
               disabled={isInvalidVanilla}
               className="btn-primary h-[38px] px-5 text-xs shadow-glow"
             >
-              Buscar
+              {t('common.search')}
             </button>
           </div>
         </div>
 
-        {/* Filter Pills and Sort Controls */}
+          {/* Filter Pills and Sort Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-subtle">
           <div className="pill-toggle">
             {[
-              { id: 'mod', label: 'Mods', icon: Box },
-              { id: 'shader', label: 'Shaders', icon: ImageIcon },
-              { id: 'resourcepack', label: 'Recursos', icon: Layers },
-              { id: 'datapack', label: 'Datapacks', icon: FileJson },
+              { id: 'mod', label: t('discover.mods'), icon: Box },
+              { id: 'shader', label: t('discover.shaders'), icon: ImageIcon },
+              { id: 'resourcepack', label: t('discover.resources'), icon: Layers },
+              { id: 'datapack', label: t('discover.datapacks'), icon: FileJson },
             ].map(pt => {
               const Icon = pt.icon;
               const isActive = projectType === pt.id;
@@ -465,16 +467,16 @@ export const DiscoverPage: React.FC = () => {
           {/* Sort Selector */}
           <div className="flex items-center gap-2 shrink-0">
             <ArrowUpDown className="w-3.5 h-3.5 text-content-muted" />
-            <span className="text-xs font-bold text-content-muted uppercase tracking-wider">Ordenar:</span>
+            <span className="text-xs font-bold text-content-muted uppercase tracking-wider">{t('discover.sort_by')}:</span>
             <select
               value={indexParam}
               onChange={e => setIndexParam(e.target.value)}
               className="input-base text-xs py-1 h-8 w-44 font-medium"
             >
-              <option value="relevance">Relevancia</option>
-              <option value="downloads">Más Descargados</option>
-              <option value="newest">Más Recientes</option>
-              <option value="updated">Recién Actualizados</option>
+              <option value="relevance">{t('discover.sort_relevance')}</option>
+              <option value="downloads">{t('discover.sort_downloads')}</option>
+              <option value="newest">{t('discover.sort_newest')}</option>
+              <option value="updated">{t('discover.sort_updated')}</option>
             </select>
           </div>
         </div>
@@ -488,9 +490,9 @@ export const DiscoverPage: React.FC = () => {
               <ShieldAlert className="w-8 h-8" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-content-primary">Instancia Vanilla Seleccionada</h3>
+              <h3 className="text-lg font-bold text-content-primary">{t('discover.vanilla_instance_title')}</h3>
               <p className="text-xs text-content-muted mt-1 leading-relaxed">
-                La instancia <strong className="text-content-primary">{activeInstance?.name}</strong> no tiene instalado un motor de mods (Fabric, Forge o NeoForge). No puedes instalar Mods ni Shaders en una instancia Vanilla pura.
+                {t('discover.vanilla_instance_desc', { instanceName: activeInstance?.name })}
               </p>
             </div>
             <div className="flex items-center gap-3 pt-2">
@@ -498,20 +500,20 @@ export const DiscoverPage: React.FC = () => {
                 onClick={() => setProjectType('resourcepack')}
                 className="btn-ghost text-xs border border-border-subtle px-4 py-2"
               >
-                Ver Resource Packs
+                {t('discover.view_resourcepacks')}
               </button>
               <button 
                 onClick={() => setProjectType('datapack')}
                 className="btn-primary text-xs px-4 py-2"
               >
-                Ver Datapacks
+                {t('discover.view_datapacks')}
               </button>
             </div>
           </div>
         ) : loading ? (
           <div className="flex flex-col items-center justify-center py-24 space-y-3">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            <p className="text-xs font-mono text-content-muted">Buscando contenido en Modrinth...</p>
+            <p className="text-xs font-mono text-content-muted">{t('discover.searching')}</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -546,7 +548,7 @@ export const DiscoverPage: React.FC = () => {
                         {hit.title}
                       </h3>
                       <p className="text-[11px] text-content-muted truncate mt-0.5">
-                        por <span className="text-content-secondary font-medium">{hit.author}</span>
+                        {t('common.by')} <span className="text-content-secondary font-medium">{hit.author}</span>
                       </p>
                     </div>
                   </div>
@@ -565,21 +567,21 @@ export const DiscoverPage: React.FC = () => {
                           onClick={e => e.stopPropagation()}
                           className="text-game-success bg-game-success/15 border border-game-success/30 px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-default uppercase tracking-wider shadow-sm" 
                         >
-                          <Check className="w-3 h-3" /> Instalado
+                          <Check className="w-3 h-3" /> {t('common.installed')}
                         </div>
                       ) : downloadingProjects.has(hit.project_id) ? (
                         <div 
                           onClick={e => e.stopPropagation()}
                           className="text-primary bg-primary-subtle border border-primary-muted px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-default uppercase tracking-wider" 
                         >
-                          <Loader2 className="w-3 h-3 animate-spin" /> Descargando
+                          <Loader2 className="w-3 h-3 animate-spin" /> {t('common.downloading')}
                         </div>
                       ) : (
                         <button 
                           onClick={(e) => quickInstall(e, hit)}
                           className="btn-primary px-3 py-1 text-[10px] uppercase tracking-wide gap-1 shadow-sm h-auto font-extrabold"
                         >
-                          <Download className="w-3 h-3" /> Instalar
+                          <Download className="w-3 h-3" /> {t('common.install')}
                         </button>
                       )}
                     </div>
@@ -589,7 +591,7 @@ export const DiscoverPage: React.FC = () => {
 
               {results.length === 0 && !loading && (
                 <div className="col-span-full text-center py-16 text-content-muted text-xs font-mono border border-dashed border-border-subtle rounded-2xl bg-surface-base">
-                  No se encontraron resultados para tu búsqueda. Prueba con otros términos.
+                  {t('discover.no_results')}
                 </div>
               )}
             </motion.div>
@@ -766,40 +768,40 @@ export const DiscoverPage: React.FC = () => {
                 ) : (
                   <div className="p-3.5 bg-game-success/10 border border-game-success/20 rounded-2xl flex items-center gap-2.5 text-xs text-game-success shadow-sm">
                     <Check className="w-4 h-4 shrink-0" />
-                    <span className="font-bold">¡Este mod no requiere dependencias obligatorias!</span>
+                    <span className="font-bold">{t('discover.no_req_dependencies')}</span>
                   </div>
                 )}
 
                 {/* Installation Options */}
                 <div className="card p-5 flex flex-col gap-5">
                   <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-                    <h3 className="font-bold text-content-primary text-sm tracking-tight">Opciones de Instalación</h3>
+                    <h3 className="font-bold text-content-primary text-sm tracking-tight">{t('discover.install_options')}</h3>
                     <div className="flex items-center gap-2 text-[10px] font-bold text-primary bg-primary-subtle px-3 py-1.5 rounded-lg border border-primary-muted uppercase tracking-wider">
                        <Info className="w-3.5 h-3.5" />
-                       Instancia: {selectedInstanceName}
+                       {t('discover.target_instance')}: {selectedInstanceName}
                     </div>
                   </div>
 
                   {projectType === 'datapack' && selectedInstanceName && (
                     <div className="flex flex-col gap-2">
-                      <label className="text-xs font-bold text-content-muted uppercase tracking-wider">Mundo Destino</label>
+                      <label className="text-xs font-bold text-content-muted uppercase tracking-wider">Target World</label>
                       <select
                         value={selectedWorld}
                         onChange={e => setSelectedWorld(e.target.value)}
                         className="input-base text-xs"
                       >
-                        <option value="">Selecciona un mundo...</option>
+                        <option value="">Select a world...</option>
                         {worlds.map(w => (
                           <option key={w.name} value={w.name}>{w.name}</option>
                         ))}
                       </select>
-                      {worlds.length === 0 && <p className="text-xs text-game-danger font-medium mt-1">No hay mundos generados en esta instancia aún.</p>}
+                      {worlds.length === 0 && <p className="text-xs text-game-danger font-medium mt-1">No worlds generated in this instance yet.</p>}
                     </div>
                   )}
 
                   {/* Versions Catalog */}
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs font-bold text-content-muted uppercase tracking-wider">Versión a instalar</label>
+                    <label className="text-xs font-bold text-content-muted uppercase tracking-wider">{t('discover.version_to_install')}</label>
                     {!projectDetails ? (
                       <div className="h-12 bg-surface animate-pulse rounded-xl border border-border-subtle"></div>
                     ) : projectVersions.length === 0 ? (

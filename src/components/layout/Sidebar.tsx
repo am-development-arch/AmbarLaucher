@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Layers, Settings as SettingsIcon, User, Compass, Sparkles, LucideIcon } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
 import { iconClass, iconProps } from '../../lib/icons';
@@ -14,14 +15,14 @@ interface SidebarProps {
 
 interface NavItemData {
   id: 'instances' | 'console' | 'discover' | 'settings';
-  label: string;
+  labelKey: string;
   icon: LucideIcon;
 }
 
 const NAV_ITEMS: NavItemData[] = [
-  { id: 'instances', label: 'Instancias', icon: Layers },
-  { id: 'discover', label: 'Descubrir', icon: Compass },
-  { id: 'settings', label: 'Ajustes', icon: SettingsIcon },
+  { id: 'instances', labelKey: 'sidebar.instances', icon: Layers },
+  { id: 'discover', labelKey: 'sidebar.discover', icon: Compass },
+  { id: 'settings', labelKey: 'sidebar.settings', icon: SettingsIcon },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -30,6 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeAccountName,
   onOpenAuth,
 }) => {
+  const { t } = useTranslation();
   return (
     <aside className="w-20 h-full bg-surface border-r border-border-subtle flex flex-col justify-between items-center py-4 px-3 select-none shrink-0 relative z-20">
       {/* Top Logo with Glow & Floating Animation */}
@@ -38,7 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="relative flex items-center justify-center cursor-pointer group"
           animate={{ y: [0, -3, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          title="Ámbar Launcher v1.0"
+          title="Ámbar Launcher v2.0"
         >
           <div className="absolute inset-0 bg-primary/20 rounded-full blur-md animate-pulse" />
           <img
@@ -53,6 +55,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
+            const label = t(item.labelKey);
 
             return (
               <div key={item.id} className="relative group flex items-center justify-center w-full">
@@ -63,7 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       ? 'text-primary shadow-glow'
                       : 'text-content-muted hover:text-content-primary hover:bg-surface-hover/80'
                   }`}
-                  title={item.label}
+                  title={label}
                 >
                   {/* Active Sliding Background Pill */}
                   {isActive && (
@@ -85,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {/* Aesthetic Floating Tooltip */}
                 <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border-subtle shadow-card text-xs font-bold text-content-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-fast pointer-events-none z-50 flex items-center gap-1.5">
-                  <span>{item.label}</span>
+                  <span>{label}</span>
                   {isActive && <Sparkles className="w-3 h-3 text-primary animate-pulse" />}
                 </div>
               </div>
@@ -103,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           initial="rest"
           whileHover="hover"
           whileTap="tap"
-          title={activeAccountName ? `Cuenta: ${activeAccountName}` : 'Iniciar sesión'}
+          title={activeAccountName ? activeAccountName : t('common.sign_in')}
         >
           <div className="w-8 h-8 rounded-xl bg-primary-subtle border border-primary-muted text-primary flex items-center justify-center shrink-0">
             <User {...iconProps('sm')} className={iconClass('sm')} />
@@ -113,8 +116,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Account Tooltip */}
         <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border-subtle shadow-card text-xs font-bold text-content-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-fast pointer-events-none z-50">
-          <p className="text-[9px] uppercase font-bold text-content-muted tracking-wider">Cuenta Activa</p>
-          <p className="text-xs font-bold text-primary">{activeAccountName || 'Iniciar sesión'}</p>
+          <p className="text-[9px] uppercase font-bold text-content-muted tracking-wider">{t('common.active_account')}</p>
+          <p className="text-xs font-bold text-primary">{activeAccountName || t('common.sign_in')}</p>
         </div>
       </div>
     </aside>
