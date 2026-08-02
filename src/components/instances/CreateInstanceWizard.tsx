@@ -253,7 +253,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
               {/* Mod Loader Selector Pills */}
               <div>
                 <span className="text-xs font-mono font-extrabold text-content-muted uppercase tracking-wider block mb-2">
-                  MOTOR DE MODS (MOD LOADER)
+                  {t('wizard.mod_loader')}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button
@@ -314,14 +314,14 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                 <div className="p-4 rounded-2xl bg-surface-base border border-border-subtle space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-extrabold text-primary uppercase tracking-wider block">
-                      VERSIÓN MÁS ESTABLE DE FABRIC LOADER
+                      {t('wizard.stable_fabric')}
                     </span>
                     <span className="text-[10px] font-mono text-emerald-400 font-extrabold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                      Auto-Seleccionada ⭐
+                      {t('wizard.auto_selected')}
                     </span>
                   </div>
                   {isLoadingLoader ? (
-                    <p className="text-xs font-mono text-content-muted">Obteniendo versión de Fabric...</p>
+                    <p className="text-xs font-mono text-content-muted">{t('wizard.getting_fabric')}</p>
                   ) : (
                     <select
                       value={selectedFabricVersion}
@@ -330,7 +330,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                     >
                       {fabricVersions.map((fv) => (
                         <option key={fv.version} value={fv.version}>
-                          Fabric {fv.version} {fv.stable ? '⭐ (Estable)' : '(Preview)'}
+                          Fabric {fv.version} {fv.stable ? t('wizard.stable_suffix') : t('wizard.preview_suffix')}
                         </option>
                       ))}
                     </select>
@@ -343,14 +343,14 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                 <div className="p-4 rounded-2xl bg-surface-base border border-border-subtle space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-extrabold text-orange-400 uppercase tracking-wider block">
-                      VERSIÓN DE FORGE RECOMENDADA
+                      {t('wizard.recommended_forge')}
                     </span>
                     <span className="text-[10px] font-mono text-orange-400 font-extrabold bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20">
-                      Recomendada 🔥
+                      {t('wizard.recommended')}
                     </span>
                   </div>
                   {isLoadingLoader ? (
-                    <p className="text-xs font-mono text-content-muted">Obteniendo versión de Forge...</p>
+                    <p className="text-xs font-mono text-content-muted">{t('wizard.getting_forge')}</p>
                   ) : (
                     <select
                       value={selectedForgeVersion}
@@ -359,7 +359,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                     >
                       {forgeVersions.map((fv) => (
                         <option key={fv.version} value={fv.version}>
-                          Forge {fv.version} {fv.is_recommended ? '🔥 (Recomendada)' : '(Latest)'}
+                          Forge {fv.version} {fv.is_recommended ? t('wizard.recommended_suffix') : t('wizard.latest_suffix')}
                         </option>
                       ))}
                     </select>
@@ -372,14 +372,14 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                 <div className="p-4 rounded-2xl bg-surface-base border border-border-subtle space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-extrabold text-yellow-400 uppercase tracking-wider block">
-                      VERSIÓN DE NEOFORGE
+                      {t('wizard.neoforge_version')}
                     </span>
                     <span className="text-[10px] font-mono text-yellow-400 font-extrabold bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/20">
-                      Latest ⚡
+                      {t('wizard.latest')}
                     </span>
                   </div>
                   {isLoadingLoader ? (
-                    <p className="text-xs font-mono text-content-muted">Obteniendo versión de NeoForge...</p>
+                    <p className="text-xs font-mono text-content-muted">{t('wizard.getting_neoforge')}</p>
                   ) : (
                     <select
                       value={selectedNeoforgeVersion}
@@ -401,8 +401,8 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-extrabold text-content-muted uppercase tracking-wider">
                     {modLoader !== 'vanilla'
-                      ? `VERSIÓNES COMPATIBLES CON ${modLoader.toUpperCase()}`
-                      : 'SELECCIONAR VERSIÓN DE MINECRAFT'}
+                      ? t('wizard.compatible_versions', { loader: modLoader.toUpperCase() })
+                      : t('wizard.select_version')}
                   </span>
                   <div className="flex gap-1 bg-surface-base p-1 rounded-xl border border-border-subtle">
                     <button
@@ -426,7 +426,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
 
                 {isLoadingManifest ? (
                   <div className="py-16 text-center text-xs text-content-muted font-mono">
-                    Cargando catálogo de versiones oficiales de Mojang...
+                    {t('wizard.loading_mojang')}
                   </div>
                 ) : (
                   <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-48 overflow-y-auto p-1">
@@ -460,7 +460,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-extrabold text-content-muted uppercase tracking-wider flex items-center gap-1.5">
                     <Cpu className="w-4 h-4 text-primary" />
-                    ASIGNACIÓN DE MEMORIA RAM
+                    {t('wizard.ram_allocation')}
                   </span>
                   <span className="text-sm font-mono font-extrabold text-primary">
                     {(maxMemory / 1024).toFixed(1)} GB ({maxMemory} MB)
@@ -476,9 +476,9 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                   className="w-full accent-primary cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-content-muted font-mono">
-                  <span>1 GB (Mínimo)</span>
-                  <span>4 GB (Recomendado)</span>
-                  <span>16 GB</span>
+                  <span>{t('wizard.min_ram')}</span>
+                  <span>{t('wizard.recommended_ram')}</span>
+                  <span>{t('wizard.max_ram')}</span>
                 </div>
               </div>
 
@@ -486,7 +486,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[11px] font-mono font-extrabold text-content-muted uppercase block mb-1">
-                    ANCHO (PX)
+                    {t('wizard.width_px')}
                   </label>
                   <input
                     type="number"
@@ -497,7 +497,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
                 </div>
                 <div>
                   <label className="text-[11px] font-mono font-extrabold text-content-muted uppercase block mb-1">
-                    ALTO (PX)
+                    {t('wizard.height_px')}
                   </label>
                   <input
                     type="number"
@@ -511,7 +511,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
               {/* Extra JVM Args */}
               <div>
                 <label className="text-[11px] font-mono font-extrabold text-content-muted uppercase block mb-1">
-                  ARGUMENTOS JVM EXTRA (OPCIONAL)
+                  {t('wizard.extra_jvm')}
                 </label>
                 <input
                   type="text"
@@ -530,17 +530,17 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
           {step > 1 ? (
             <button
               onClick={() => setStep((step - 1) as 1 | 2)}
-              className="px-4 py-2.5 btn-ghost flex items-center gap-2 transition"
+              className="px-4 py-2.5 btn-ghost flex items-center gap-2 transition text-xs font-extrabold"
             >
               <ArrowLeft className="w-4 h-4 text-content-muted" />
-              <span>Anterior</span>
+              <span>{t('wizard.back')}</span>
             </button>
           ) : (
             <button
               onClick={onClose}
               className="px-4 py-2.5 text-content-muted hover:text-content-primary font-bold text-xs transition"
             >
-              Cancelar
+              {t('wizard.cancel')}
             </button>
           )}
 
