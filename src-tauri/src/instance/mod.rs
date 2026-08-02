@@ -1,8 +1,10 @@
 pub mod manager;
 pub mod content;
+pub mod modpack;
 
 pub use manager::{InstanceManager, InstanceConfig, InstanceSummary, CreateInstanceRequest};
 pub use content::{get_instance_content, toggle_instance_content, delete_instance_content};
+pub use modpack::import_modpack;
 
 #[tauri::command]
 pub async fn create_instance(config: CreateInstanceRequest) -> Result<InstanceConfig, String> {

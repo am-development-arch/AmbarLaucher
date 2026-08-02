@@ -1,26 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Layers, Settings as SettingsIcon, User, Compass, Sparkles, LucideIcon } from 'lucide-react';
+import { Layers, Settings as SettingsIcon, User, Compass, Sparkles, WifiOff, LucideIcon } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
 import { iconClass, iconProps } from '../../lib/icons';
 import { hoverScale } from '../../lib/motion';
 
 interface SidebarProps {
-  activeTab: 'instances' | 'console' | 'settings' | 'discover';
-  setActiveTab: (tab: 'instances' | 'console' | 'settings' | 'discover') => void;
+  activeTab: 'instances' | 'console' | 'settings' | 'discover' | 'modpacks';
+  setActiveTab: (tab: 'instances' | 'console' | 'settings' | 'discover' | 'modpacks') => void;
   activeAccountName?: string;
   onOpenAuth: () => void;
 }
 
 interface NavItemData {
-  id: 'instances' | 'console' | 'discover' | 'settings';
+  id: 'instances' | 'console' | 'discover' | 'settings' | 'modpacks';
   labelKey: string;
   icon: LucideIcon;
 }
 
 const NAV_ITEMS: NavItemData[] = [
   { id: 'instances', labelKey: 'sidebar.instances', icon: Layers },
+  { id: 'modpacks', labelKey: 'sidebar.modpacks', icon: Sparkles },
   { id: 'discover', labelKey: 'sidebar.discover', icon: Compass },
   { id: 'settings', labelKey: 'sidebar.settings', icon: SettingsIcon },
 ];
@@ -32,6 +33,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenAuth,
 }) => {
   const { t } = useTranslation();
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
   return (
     <aside className="w-20 h-full bg-surface border-r border-border-subtle flex flex-col justify-between items-center py-4 px-3 select-none shrink-0 relative z-20">
       {/* Top Logo with Glow & Floating Animation */}
@@ -40,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="relative flex items-center justify-center cursor-pointer group"
           animate={{ y: [0, -3, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          title="Ámbar Launcher v2.0"
+          title="Ámbar Launcher v3.0"
         >
           <div className="absolute inset-0 bg-primary/20 rounded-full blur-md animate-pulse" />
           <img
@@ -97,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Compact Account Button */}
+      {/* Bottom Compact Account Button with Offline Status */}
       <div className="w-full flex flex-col items-center pt-3 border-t border-border-subtle relative group">
         <motion.button
           onClick={onOpenAuth}
@@ -106,18 +122,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
           initial="rest"
           whileHover="hover"
           whileTap="tap"
-          title={activeAccountName ? activeAccountName : t('common.sign_in')}
+          title={isOnline ? (activeAccountName || t('common.sign_in')) : "Modo Offline"}
         >
           <div className="w-8 h-8 rounded-xl bg-primary-subtle border border-primary-muted text-primary flex items-center justify-center shrink-0">
             <User {...iconProps('sm')} className={iconClass('sm')} />
           </div>
-          <span className="w-2.5 h-2.5 rounded-full bg-game-success border-2 border-surface absolute -top-0.5 -right-0.5 animate-pulse" />
+          {isOnline ? (
+            <span className="w-2.5 h-2.5 rounded-full bg-game-success border-2 border-surface absolute -top-0.5 -right-0.5 animate-pulse" title="En línea" />
+          ) : (
+            <span className="w-4 h-4 rounded-full bg-status-warning border-2 border-surface absolute -top-1 -right-1 flex items-center justify-center text-surface-base shadow-sm" title="Modo Offline">
+              <WifiOff className="w-2.5 h-2.5 text-surface-base" />
+            </span>
+          )}
         </motion.button>
 
         {/* Account Tooltip */}
         <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-surface-elevated border border-border-subtle shadow-card text-xs font-bold text-content-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-fast pointer-events-none z-50">
-          <p className="text-[9px] uppercase font-bold text-content-muted tracking-wider">{t('common.active_account')}</p>
-          <p className="text-xs font-bold text-primary">{activeAccountName || t('common.sign_in')}</p>
+          <p className="text-[9px] uppercase font-bold text-content-muted tracking-wider">
+            {isOnline ? t('common.active_account') : "Modo Offline"}
+          </p>
+          <p className="text-xs font-bold text-primary">
+            {isOnline ? (activeAccountName || t('common.sign_in')) : (activeAccountName || "Jugador Offline")}
+          </p>
         </div>
       </div>
     </aside>
