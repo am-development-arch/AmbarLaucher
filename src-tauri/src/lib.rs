@@ -12,9 +12,10 @@ use settings::{get_settings, save_settings_command, clear_cache};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     init_logging();
-    tracing::info!("Inicializando Ambar Launcher v2.0 Backend...");
+    tracing::info!("Inicializando Ambar Launcher v3.0 Backend...");
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_http::init())
@@ -56,6 +57,7 @@ pub fn run() {
             instance::content::get_instance_content,
             instance::content::toggle_instance_content,
             instance::content::delete_instance_content,
+            instance::modpack::import_modpack,
             launch::launch_instance,
             launch::stop_instance,
             utils::window::window_minimize,

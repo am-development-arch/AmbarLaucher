@@ -99,7 +99,7 @@ export const SettingsPanel: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <h3 className="font-extrabold text-sm text-content-primary">Ámbar Launcher</h3>
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-primary-subtle text-primary border border-primary-muted uppercase tracking-wider">
-                      v2.0
+                      v3.0
                     </span>
                   </div>
                   <p className="text-xs text-content-muted mt-0.5">

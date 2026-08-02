@@ -289,23 +289,86 @@ pub async fn launch_minecraft_instance(
         return Err(format!("La instancia '{}' ya está en ejecución.", instance_name));
     }
 
-    // 1. Cargar configuración de la instancia y cuenta activa
+    // 1. Cargar configuración de la instancia y cuenta activa (con fallback a MODO OFFLINE)
     let config = InstanceManager::load_config(instance_name)?;
-    let mut account = AccountStore::get_active_account()?
-        .ok_or_else(|| "No hay ninguna cuenta Microsoft activa seleccionada.".to_string())?;
+    let maybe_account = AccountStore::get_active_account().unwrap_or(None);
 
-    let client = Client::new();
-    let mc_token = get_valid_mc_token(&client, &mut account).await?;
+    let client = Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()
+        .unwrap_or_else(|_| Client::new());
 
-    // 2. Garantizar Java adecuado (REGLA 3)
-    let java_exe = ensure_java_runtime(&client, &config.version, Some(&app_handle)).await?;
+    let (username, uuid, mc_token, is_offline_session) = match maybe_account {
+        Some(mut account) => {
+            match get_valid_mc_token(&client, &mut account).await {
+                Ok(token) => (account.username, account.uuid, token, false),
+                Err(e) => {
+                    tracing::warn!("Fallo al renovar sesión de Microsoft ({}). Iniciando en MODO OFFLINE con perfil guardado.", e);
+                    (
+                        account.username, 
+                        account.uuid, 
+                        account.mc_access_token.unwrap_or_else(|| "0".to_string()),
+                        true
+                    )
+                }
+            }
+        }
+        None => {
+            tracing::warn!("No hay cuenta activa seleccionada. Iniciando en MODO OFFLINE como 'Jugador'");
+            ("Jugador".to_string(), "00000000-0000-0000-0000-000000000000".to_string(), "0".to_string(), true)
+        }
+    };
 
-    // 3. Garantizar que la versión esté descargada (auto-descarga si no existe)
+    if is_offline_session {
+        tracing::info!("=== MODO OFFLINE ACTIVO PARA INSTANCIA '{}' (Usuario: {}) ===", instance_name, username);
+    }
+
+    // 2. Garantizar Java adecuado (con fallback offline si ya existe en runtime)
+    let java_exe = match ensure_java_runtime(&client, &config.version, Some(&app_handle)).await {
+        Ok(exe) => exe,
+        Err(err_msg) => {
+            if is_offline_session {
+                // Intentar buscar Java existente en la carpeta runtime de la app
+                let runtime_dir = crate::utils::paths::get_app_dir().join("runtime");
+                let java_cmd = if cfg!(target_os = "windows") { "java.exe" } else { "java" };
+                
+                // Buscar recursivamente cualquier java.exe descargado previamente
+                let mut found_java = None;
+                if let Ok(entries) = fs::read_dir(&runtime_dir) {
+                    for entry in entries.flatten() {
+                        let candidate = entry.path().join("bin").join(java_cmd);
+                        if candidate.exists() {
+                            found_java = Some(candidate);
+                            break;
+                        }
+                    }
+                }
+
+                if let Some(exe) = found_java {
+                    tracing::info!("Usando Java ejecutable local guardado para modo offline: {:?}", exe);
+                    exe
+                } else {
+                    return Err(format!("Modo Offline: No hay conexión a internet y no se encontró Java preinstalado. {}", err_msg));
+                }
+            } else {
+                return Err(err_msg);
+            }
+        }
+    };
+
+    // 3. Garantizar que la versión esté descargada (omitir chequeo remoto si existen archivos locales)
     let version_dir = InstanceManager::get_instance_versions_dir(instance_name).join(&config.version);
     let version_json_path = version_dir.join(format!("{}.json", config.version));
     let client_jar_path = version_dir.join(format!("{}.jar", config.version));
 
     if !version_json_path.exists() || !client_jar_path.exists() {
+        if is_offline_session {
+            return Err(format!(
+                "Modo Offline: La versión {} no está descargada localmente en tu PC. Conéctate a internet una vez para descargarla.",
+                config.version
+            ));
+        }
+
         tracing::info!("La versión {} no está descargada. Iniciando descarga automática...", config.version);
         let manifest = crate::download::manifest::fetch_version_manifest(&client).await?;
         let entry = manifest
@@ -485,16 +548,18 @@ pub async fn launch_minecraft_instance(
     let height_str = config.java_args.resolution.height.to_string();
     let natives_dir_str = natives_dir.to_string_lossy().to_string();
 
+    let user_type_str = if is_offline_session { "legacy" } else { "msa" };
+
     let replacements = [
-        ("${auth_player_name}", account.username.as_str()),
+        ("${auth_player_name}", username.as_str()),
         ("${version_name}", config.version.as_str()),
         ("${game_directory}", game_dir_str.as_str()),
         ("${assets_root}", assets_dir_str.as_str()),
         ("${assets_index_name}", version_details.asset_index.id.as_str()),
-        ("${auth_uuid}", account.uuid.as_str()),
+        ("${auth_uuid}", uuid.as_str()),
         ("${auth_access_token}", mc_token.as_str()),
-        ("${user_type}", "msa"),
-        ("${version_type}", "Ambar Launcher v1.0"),
+        ("${user_type}", user_type_str),
+        ("${version_type}", "Ambar Launcher v3.0"),
         ("${resolution_width}", width_str.as_str()),
         ("${resolution_height}", height_str.as_str()),
         ("${natives_directory}", natives_dir_str.as_str()),

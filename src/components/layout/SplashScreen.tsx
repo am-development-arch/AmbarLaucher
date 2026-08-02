@@ -82,7 +82,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
             <h1 className="text-3xl font-extrabold tracking-tight text-content-primary flex items-center gap-2">
               <span>Ámbar Launcher</span>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-primary-subtle text-primary border border-primary-muted uppercase tracking-wider">
-                v2.1
+                v3.0
               </span>
             </h1>
             <p className="text-xs text-content-muted mt-1 font-medium">

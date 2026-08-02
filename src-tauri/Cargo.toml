@@ -1,7 +1,7 @@
 [package]
 name = "ambar-launcher"
-version = "2.0.0"
-description = "Ambar Launcher v2.0 - Modern Minecraft Vanilla Launcher"
+version = "3.0.0"
+description = "Ambar Launcher v3.0 - Modern Minecraft Vanilla & Modded Launcher"
 authors = ["Ambar Team"]
 edition = "2021"
 
@@ -34,3 +34,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 tracing-appender = "0.2"
 encoding_rs = "0.8"
 sha2 = "0.11.0"
+tauri-plugin-dialog = "~2.2.0"
