@@ -1,6 +1,6 @@
 # 💎 Ámbar Launcher
 
-[![Version](https://img.shields.io/badge/version-2.0.0-amber.svg)](https://github.com/am-development-arch/AmbarLaucher)
+[![Version](https://img.shields.io/badge/version-3.0.0-amber.svg)](https://github.com/am-development-arch/AmbarLaucher)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Framework](https://img.shields.io/badge/Tauri-2.0-orange.svg)](https://tauri.app)
 [![Language](https://img.shields.io/badge/Rust-1.80+-blue.svg)](https://www.rust-lang.org/)
