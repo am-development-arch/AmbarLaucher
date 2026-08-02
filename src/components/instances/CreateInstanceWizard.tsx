@@ -63,7 +63,7 @@ export const CreateInstanceWizard: React.FC<CreateInstanceWizardProps> = ({ onCl
   useEffect(() => {
     if (modLoader === 'fabric' && selectedVersion) {
       setIsLoadingLoader(true);
-      invokeCommand<FabricLoaderVersion[]>('get_fabric_loader_versions', { gameVersion: selectedVersion })
+      invokeCommand<FabricLoaderVersion[]>('get_fabric_versions', { gameVersion: selectedVersion })
         .then((data) => {
           setFabricVersions(data);
           if (data.length > 0) {
